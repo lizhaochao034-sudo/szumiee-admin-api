@@ -19,6 +19,7 @@ class Settings(LocalSettings):
     auth_mode: Literal["local", "shared"] = "local"
     shared_auth_database_url: SecretStr | None = None
     database_url: SecretStr | None = None
+    learning_task_write_enabled: bool = False
     learning_database_url: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     auth_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

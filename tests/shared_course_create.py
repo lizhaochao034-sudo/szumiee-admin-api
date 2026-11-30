@@ -73,7 +73,7 @@ def request(app, method, path, expected, *, body=None, cookie=b"", origin=ORIGIN
     asyncio.run(app({"type": "http", "method": method, "path": path, "headers": headers,
                      "query_string": b"", "scheme": "http", "root_path": ""}, receive, send))
     status = events[0]["status"]
-    response = json.loads(events[1]["body"])
+    response = json.loads(events[1]["body"]) if events[1]["body"] else None
     response_headers = dict(events[0]["headers"])
     allowed_statuses = (expected,) if isinstance(expected, int) else expected
     assert status in allowed_statuses, (method, path, status, response)

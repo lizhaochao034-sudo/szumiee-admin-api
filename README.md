@@ -61,10 +61,15 @@ POST 请求的 Origin 必须命中 AUTH_ORIGINS，否则返回 403。前端开�
 
 路线草稿写入默认关闭。设置 `LEARNING_ROUTE_WRITE_ENABLED=true` 并重启 API 后，具备业务创建人映射的超级管理员才可通过受信任的 Origin 提交。学习库须已应用[路线阶段兼容迁移](migrations/shared/route_stages.sql)。共享库迁移与本地会话库的 Alembic 迁移分开运行。仅在尚未迁移的共享库中，由维护人员核对目标库、备份和旧写入程序兼容性后执行一次。数据库角色需要读取业务创建人和课程期次，读写路线主表，并可读取、插入和删除阶段与路线课程关联。
 
-- `GET /api/auth/learning/capabilities` 返回 `can_create_course` 和 `can_write_routes`。两项按当前身份和应用配置计算。
+- `GET /api/auth/learning/capabilities` 返回 `can_create_course`、`can_write_routes` 和 `can_write_tasks`，按当前身份和应用配置计算。
 - `POST /api/auth/learning/routes` 接收 `{name, description?, period, stages:[{level,courses:[{course_id}]}]}`，返回新草稿详情（201）。阶段等级使用初阶、中阶、高阶，服务端保留已有等级对应的阶段 ID。可保存空草稿。
 - `PUT /api/auth/learning/routes/{route_id}/draft` 使用同样结构并附加 `expected_updated_at`，值为上次详情中的 `updated_at` 原文。保存后返回更新后的详情。并发变更、期次变更和非草稿状态返回 409。
 
 课程必须适用于路线期次，同一路线内不得重复安排同一门课。新增课程或移到其他阶段时，课程状态须为 `active`。既有的非可用课程可留在原阶段、调整原阶段内的顺序或移除。前置课程字段只接受省略或空值。本阶段的写入范围是路线草稿。
 
 运行 `PYTHONPATH=. .venv/bin/python tests/shared_route_draft.py` 可用隔离 PostgreSQL 验证权限、排序、并发保存和事务回滚。
+
+共享章节任务写入默认关闭。设置 `LEARNING_TASK_WRITE_ENABLED=true` 并重启 API 后，超级管理员可通过受信任的 Origin 新增、修改和删除任务。数据库角色需具备任务读写、章节锁定和任务引用检查所需权限。
+
+- `POST /api/auth/learning/courses/{course_id}/chapters/{chapter_id}/tasks` 使用客户端生成的 UUID 新增任务。
+- `PUT` 和 `DELETE` 在该路径后附加 `/{task_id}`，请求体需带上次读取返回的 `expected_revision`（值取任务的 `revision`）。过期版本和已被引用的任务删除返回 409。

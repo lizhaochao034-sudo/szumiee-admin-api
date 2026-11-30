@@ -91,7 +91,7 @@ def run(sock):
 
         def capabilities(cookie, course, route):
             assert request(app, "GET", CAPABILITIES, 200, cookie=cookie)[0] == {
-                "can_create_course": course, "can_write_routes": route,
+                "can_create_course": course, "can_write_routes": route, "can_write_tasks": False,
             }
 
         body = {"name": " 演示路线 ", "description": " 描述 ", "period": PERIOD,

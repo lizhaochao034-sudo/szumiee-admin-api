@@ -4,9 +4,10 @@ from collections import defaultdict
 from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
+from uuid import UUID
 from typing import Annotated, Generic, Literal, TypeVar
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from pydantic_settings import SettingsError
 from sqlalchemy import text
@@ -16,6 +17,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.api.auth import AuthRoute, Identity, check_origin, me
 from app.core.database import ROLES, database_engine
 from app.core.learning_courses import CourseWriteSettings, CreatorMissing, insert_course
+from app.core.learning_tasks import write_task
 from app.core.learning_routes import InvalidRouteCourses, RouteConflict, RouteMissing, write_route_draft
 
 router = APIRouter(prefix="/api/auth/learning", tags=["learning"], route_class=AuthRoute)
@@ -63,6 +65,7 @@ class Page(BaseModel, Generic[T]):
 
 
 class Task(BaseModel):
+    revision: str
     task_id: str
     name: str
     no: str
@@ -178,6 +181,7 @@ class RouteDraftUpdate(RouteDraft):
 
 
 class LearningCapabilities(BaseModel):
+    can_write_tasks: bool
     can_create_course: bool
     can_write_routes: bool
 
@@ -227,7 +231,11 @@ def get_capabilities(request: Request, admin: Admin) -> LearningCapabilities:
             can_write_routes = can_create_course and config.learning_route_write_enabled
         except (SettingsError, ValueError):
             pass
-    return LearningCapabilities(can_create_course=can_create_course, can_write_routes=can_write_routes)
+    return LearningCapabilities(
+        can_create_course=can_create_course, can_write_routes=can_write_routes,
+        can_write_tasks=admin.role == "super_admin" and request.app.state.settings.learning_task_write_enabled
+        and request.app.state.settings.learning_database_url is not None,
+    )
 
 
 @router.get("/courses")
@@ -289,7 +297,7 @@ def get_course(request: Request, admin: Admin, course_id: str) -> CourseDetail:
             SELECT chapter_id, name, no FROM zg.chapter WHERE course_id = :id ORDER BY pos
         """), params).mappings().all()
         tasks = connection.execute(text("""
-            SELECT chapter_id, task_id, name, no, description, estimated_minutes, counts_toward_progress
+            SELECT chapter_id, task_id, name, no, description, estimated_minutes, counts_toward_progress, xmin::text AS revision
             FROM zg.task WHERE course_id = :id ORDER BY chapter_id, pos
         """), params).mappings()
         tasks_by_chapter: dict[str, list[Task]] = defaultdict(list)
@@ -303,6 +311,69 @@ def get_course(request: Request, admin: Admin, course_id: str) -> CourseDetail:
             chapters=[Chapter(**row, tasks=tasks_by_chapter[row["chapter_id"]]) for row in chapters],
             materials=[Material.model_validate(row) for row in materials],
         )
+
+
+class TaskInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: Name
+    description: Description = ""
+    estimated_minutes: int = Field(gt=0, le=2147483647, multiple_of=30, strict=True)
+    counts_toward_progress: bool = Field(strict=True)
+
+
+class TaskCreate(TaskInput):
+    task_id: UUID
+
+
+class TaskDelete(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: Annotated[str, StringConstraints(min_length=1, max_length=32)]
+
+
+class TaskUpdate(TaskInput):
+    expected_revision: Annotated[str, StringConstraints(min_length=1, max_length=32)]
+
+
+TASK_PATH = "/courses/{course_id}/chapters/{chapter_id}/tasks"
+
+
+def mutate_task(request, admin, course_id, chapter_id, task_id, body, operation):
+    """校验同源会话与写入开关，再提交共享任务事务。"""
+    check_origin(request)
+    settings = request.app.state.settings
+    if admin.role != "super_admin" or not settings.learning_task_write_enabled:
+        raise HTTPException(403, "章节任务写入未开放或当前管理员无权操作")
+    if settings.learning_database_url is None:
+        raise HTTPException(503, "共享学习数据库尚未配置")
+    try:
+        with learning_engine(settings.learning_database_url.get_secret_value()).begin() as connection:
+            connection.execute(text("SET LOCAL lock_timeout = '3s'"))
+            connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+            row = write_task(connection, course_id, chapter_id, task_id, body, operation)
+            return None if row is None else Task.model_validate(row)
+    except IntegrityError:
+        raise HTTPException(409, "任务数据发生冲突，请重新读取") from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "共享学习数据库暂时无法保存任务") from None
+
+
+@router.post(TASK_PATH, status_code=201)
+def create_chapter_task(body: TaskCreate, request: Request, admin: Admin, course_id: str, chapter_id: str) -> Task:
+    """将任务追加到本章末尾。"""
+    return mutate_task(request, admin, course_id, chapter_id, str(body.task_id), body, "create")
+
+
+@router.put(TASK_PATH + "/{task_id}")
+def update_chapter_task(body: TaskUpdate, request: Request, admin: Admin, course_id: str, chapter_id: str, task_id: str) -> Task:
+    """以读取时取得的版本号更新任务。"""
+    return mutate_task(request, admin, course_id, chapter_id, task_id, body, "update")
+
+
+@router.delete(TASK_PATH + "/{task_id}", status_code=204)
+def delete_chapter_task(body: TaskDelete, request: Request, admin: Admin, course_id: str, chapter_id: str, task_id: str) -> Response:
+    """删除未被引用的任务。"""
+    mutate_task(request, admin, course_id, chapter_id, task_id, body, "delete")
+    return Response(status_code=204)
 
 
 @router.get("/routes")
