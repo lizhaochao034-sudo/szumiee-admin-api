@@ -42,3 +42,29 @@ unset SEED_PASSWORD
 - 凭据或会话无效时返回 401。认证配置不完整或数据库查询失败时返回 503。
 
 POST 请求的 Origin 必须命中 AUTH_ORIGINS，否则返回 403。前端开发代理应原样转发该头。多个来源用逗号分隔。会话使用 admin_session HttpOnly Cookie，有效期 30 分钟。同一账号的新登录会撤销旧会话。HTTPS 部署时设置 COOKIE_SECURE=true。
+
+## 共享学习数据
+
+设置 `LEARNING_DATABASE_URL` 后，管理员 API 从共享库读取路线与课程。共享登录还需 `AUTH_MODE=shared`、`SHARED_AUTH_DATABASE_URL` 和已经迁移的本地认证库。
+
+课程新增使用同一个学习库连接。数据库角色在原有学习读取权限之外，需要 `zg.account(account_id)` 的读取权限，以及以下列的插入权限。
+
+- `zg.course(course_id, name, description, level, status, created_by, created_at, updated_at)`
+- `zg.course_cohort(course_id, cohort_id, pos)`
+- `zg.chapter(course_id, chapter_id, pos, name, no)`
+
+配置 `LEARNING_COURSE_CREATOR_MAP`，从后台账号 ID 映射到维护方确认的业务账号 ID，例如 `{"admin_account_id":"business_account_id"}`。修改配置后重启 API。没有映射时课程写入保持关闭。
+
+隔离库回归命令为 `PYTHONPATH=. .venv/bin/python tests/shared_course_create.py`。测试会启动临时 PostgreSQL，验证课程、期次及章节的事务写入、读取和回滚。
+
+### 路线草稿
+
+路线草稿写入默认关闭。设置 `LEARNING_ROUTE_WRITE_ENABLED=true` 并重启 API 后，具备业务创建人映射的超级管理员才可通过受信任的 Origin 提交。学习库须已应用[路线阶段兼容迁移](migrations/shared/route_stages.sql)。共享库迁移与本地会话库的 Alembic 迁移分开运行。仅在尚未迁移的共享库中，由维护人员核对目标库、备份和旧写入程序兼容性后执行一次。数据库角色需要读取业务创建人和课程期次，读写路线主表，并可读取、插入和删除阶段与路线课程关联。
+
+- `GET /api/auth/learning/capabilities` 返回 `can_create_course` 和 `can_write_routes`。两项按当前身份和应用配置计算。
+- `POST /api/auth/learning/routes` 接收 `{name, description?, period, stages:[{level,courses:[{course_id}]}]}`，返回新草稿详情（201）。阶段等级使用初阶、中阶、高阶，服务端保留已有等级对应的阶段 ID。可保存空草稿。
+- `PUT /api/auth/learning/routes/{route_id}/draft` 使用同样结构并附加 `expected_updated_at`，值为上次详情中的 `updated_at` 原文。保存后返回更新后的详情。并发变更、期次变更和非草稿状态返回 409。
+
+课程必须适用于路线期次，同一路线内不得重复安排同一门课。新增课程或移到其他阶段时，课程状态须为 `active`。既有的非可用课程可留在原阶段、调整原阶段内的顺序或移除。前置课程字段只接受省略或空值。本阶段的写入范围是路线草稿。
+
+运行 `PYTHONPATH=. .venv/bin/python tests/shared_route_draft.py` 可用隔离 PostgreSQL 验证权限、排序、并发保存和事务回滚。

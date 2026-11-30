@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from functools import lru_cache
+from hmac import compare_digest
 from threading import BoundedSemaphore
 from uuid import UUID, uuid4
 
@@ -16,7 +17,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
 
 from app.core.config import Settings
-from app.core.database import account_table, database_engine
+from app.core.database import ROLES, account_table, database_engine
 from app.core.security import (
     COOKIE_NAME,
     COOKIE_PATH,
@@ -24,6 +25,14 @@ from app.core.security import (
     create_token,
     read_token,
     verify_password,
+)
+
+from app.core.shared_auth import (
+    credential_tag,
+    find_shared_account,
+    revoke_shared_session,
+    save_shared_session,
+    shared_session_tag,
 )
 
 
@@ -67,7 +76,7 @@ class LoginBody(BaseModel):
 class Identity(BaseModel):
     """返回页面需要的最小账号信息。"""
 
-    id: UUID
+    id: str
     name: str
     role: str
 
@@ -107,7 +116,48 @@ def check_origin(request: Request) -> None:
 
 def identity(row: RowMapping) -> Identity:
     """从数据库记录构造当前用户。"""
-    return Identity(id=row[account_id_column], name=row["name"], role=row["role"])
+    return Identity(id=str(row[account_id_column]), name=row["name"], role=row["role"])
+
+
+def shared_source(settings: Settings) -> str:
+    """共享模式缺少账号来源时拒绝认证。"""
+    if settings.shared_auth_database_url is None:
+        raise unavailable()
+    return settings.shared_auth_database_url.get_secret_value()
+
+
+def check_password(password: str, stored_hash: str | None) -> bool:
+    """限制高成本密码验证的并发数。"""
+    if not _password_slots.acquire(blocking=False):
+        raise unavailable()
+    try:
+        return verify_password(password, stored_hash)
+    finally:
+        _password_slots.release()
+
+
+def login_shared(settings: Settings, engine: Engine, secret: str, account: str, password: str) -> tuple[Identity, str]:
+    """校验共享账号并在本端创建会话。"""
+    row = find_shared_account(shared_source(settings), account=account)
+    stored_hash = row["password_hash"] if row is not None else None
+    if not check_password(password, stored_hash) or row is None or row["role"] not in ROLES:
+        raise HTTPException(status_code=401, detail="账号或密码错误")
+    user = Identity(id=row["admin_account_id"], name=row["name"], role=row["role"])
+    session_id = uuid4()
+    save_shared_session(engine, user.id, session_id, credential_tag(secret, row["password_hash"]))
+    return user, create_token(user.id, session_id, secret, shared=True)
+
+
+def current_shared(settings: Settings, engine: Engine, secret: str, account_id: str, session_id: UUID) -> Identity | None:
+    """检查本端会话及共享账号当前状态。"""
+    tag = shared_session_tag(engine, account_id, session_id)
+    if tag is None:
+        return None
+    row = find_shared_account(shared_source(settings), account_id=account_id)
+    if row is None or row["role"] not in ROLES or not compare_digest(tag, credential_tag(secret, row["password_hash"])):
+        revoke_shared_session(engine, account_id, session_id)
+        return None
+    return Identity(id=row["admin_account_id"], name=row["name"], role=row["role"])
 
 
 @router.post("/login")
@@ -120,31 +170,28 @@ def login(body: LoginBody, request: Request, response: Response) -> Identity:
     if not login_name or "\x00" in login_name or not password:
         raise invalid
     try:
-        with engine.connect() as connection:
-            stored_hash = connection.scalar(
-                sa.select(columns.password_hash).where(columns.account == login_name)
-            )
-        if not _password_slots.acquire(blocking=False):
-            raise unavailable()
-        try:
-            valid = verify_password(password, stored_hash)
-        finally:
-            _password_slots.release()
-        if not valid:
-            raise invalid
-        session_id = uuid4()
-        with engine.begin() as connection:
-            row = connection.execute(
-                account_table.update()
-                .where(columns.account == login_name, columns.password_hash == stored_hash)
-                .values(session_id=session_id)
-                .returning(*identity_columns)
-            ).mappings().one_or_none()
-            if row is None:
+        if settings.auth_mode == "shared":
+            user, token = login_shared(settings, engine, secret, login_name, password)
+        else:
+            with engine.connect() as connection:
+                stored_hash = connection.scalar(
+                    sa.select(columns.password_hash).where(columns.account == login_name)
+                )
+            if not check_password(password, stored_hash):
                 raise invalid
-            user = identity(row)
-            token = create_token(user.id, session_id, secret)
-    except (SQLAlchemyError, VerificationError):
+            session_id = uuid4()
+            with engine.begin() as connection:
+                row = connection.execute(
+                    account_table.update()
+                    .where(columns.account == login_name, columns.password_hash == stored_hash)
+                    .values(session_id=session_id)
+                    .returning(*identity_columns)
+                ).mappings().one_or_none()
+                if row is None:
+                    raise invalid
+                user = identity(row)
+                token = create_token(user.id, session_id, secret)
+    except (SQLAlchemyError, VerificationError, ValueError):
         raise unavailable() from None
     response.set_cookie(
         COOKIE_NAME,
@@ -161,21 +208,27 @@ def login(body: LoginBody, request: Request, response: Response) -> Identity:
 @router.get("/me")
 def me(request: Request) -> Identity:
     """检查令牌和服务器会话，并返回当前账号信息。"""
-    _, engine, secret = auth_settings(request)
-    claims = read_token(request.cookies.get(COOKIE_NAME, ""), secret)
+    settings, engine, secret = auth_settings(request)
+    shared = settings.auth_mode == "shared"
+    claims = read_token(request.cookies.get(COOKIE_NAME, ""), secret, shared=shared)
     if claims is not None:
         account_id, session_id = claims
         try:
-            with engine.connect() as connection:
-                row = connection.execute(
-                    sa.select(*identity_columns).where(
-                        account_id_column == account_id, columns.session_id == session_id
-                    )
-                ).mappings().one_or_none()
-        except SQLAlchemyError:
+            if shared:
+                user = current_shared(settings, engine, secret, str(account_id), session_id)
+                if user is not None:
+                    return user
+            else:
+                with engine.connect() as connection:
+                    row = connection.execute(
+                        sa.select(*identity_columns).where(
+                            account_id_column == account_id, columns.session_id == session_id
+                        )
+                    ).mappings().one_or_none()
+                if row is not None:
+                    return identity(row)
+        except (SQLAlchemyError, ValueError):
             raise unavailable() from None
-        if row is not None:
-            return identity(row)
     raise HTTPException(status_code=401, detail="请先登录")
 
 
@@ -184,16 +237,20 @@ def logout(request: Request) -> Response:
     """撤销匹配的会话并清理本端 Cookie，允许重复退出。"""
     check_origin(request)
     settings, engine, secret = auth_settings(request)
-    claims = read_token(request.cookies.get(COOKIE_NAME, ""), secret)
+    shared = settings.auth_mode == "shared"
+    claims = read_token(request.cookies.get(COOKIE_NAME, ""), secret, shared=shared)
     if claims is not None:
         account_id, session_id = claims
         try:
-            with engine.begin() as connection:
-                connection.execute(
-                    account_table.update()
-                    .where(account_id_column == account_id, columns.session_id == session_id)
-                    .values(session_id=None)
-                )
+            if shared:
+                revoke_shared_session(engine, str(account_id), session_id)
+            else:
+                with engine.begin() as connection:
+                    connection.execute(
+                        account_table.update()
+                        .where(account_id_column == account_id, columns.session_id == session_id)
+                        .values(session_id=None)
+                    )
         except SQLAlchemyError:
             raise unavailable() from None
     response = Response(status_code=204)

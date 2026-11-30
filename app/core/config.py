@@ -1,5 +1,7 @@
 """读取本端应用和迁移配置。"""
 
+from typing import Literal
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,7 +16,10 @@ class Settings(LocalSettings):
     """读取应用设置，登录配置可以独立于健康检查提供。"""
 
     app_title: str = "卓工协会综合管理后台 API"
+    auth_mode: Literal["local", "shared"] = "local"
+    shared_auth_database_url: SecretStr | None = None
     database_url: SecretStr | None = None
+    learning_database_url: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     auth_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     cookie_secure: bool = False
