@@ -1,3 +1,4 @@
+-- 将旧路线等级和课程顺序迁移到阶段结构，供管理员学习路线 API 读取。
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -8,6 +9,7 @@ DO $$ BEGIN
     RAISE EXCEPTION '存在无法映射的旧路线等级，迁移已停止';
   END IF;
 END $$;
+-- 按路线及期次记录各阶段，历史路线先映射到一个 legacy 阶段。
 CREATE TABLE zg.route_stage (
   route_id text NOT NULL,
   period text NOT NULL,
@@ -20,6 +22,7 @@ CREATE TABLE zg.route_stage (
 INSERT INTO zg.route_stage (route_id, period, stage_id, level)
 SELECT route_id, period, 'legacy', btrim(level) FROM zg.route;
 ALTER TABLE zg.route_course ADD COLUMN stage_id text, ADD COLUMN stage_pos integer;
+-- 根据原顺序生成阶段内位置，供新旧路线页面兼容读取。
 WITH ordered AS (
   SELECT route_id, period, pos, row_number() OVER (PARTITION BY route_id, period ORDER BY pos) AS stage_pos
   FROM zg.route_course

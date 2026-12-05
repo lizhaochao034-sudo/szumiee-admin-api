@@ -1,0 +1,22 @@
+[
+  "/health",
+  "/api/auth/login",
+  "/api/auth/me",
+  "/api/auth/logout",
+  "/api/auth/learning/students",
+  "/api/auth/learning/routes/{route_id}/recipients",
+  "/api/auth/learning/routes/{route_id}/publish",
+  "/api/auth/learning/progress/students",
+  "/api/auth/learning/progress/students/{student_id}",
+  "/api/auth/learning/courses/{course_id}/assignments",
+  "/api/auth/learning/courses/{course_id}/assignments/{assignment_id}/files/{file_id}/download",
+  "/api/auth/learning/courses/{course_id}/assignments/{assignment_id}",
+  "/api/auth/learning/capabilities",
+  "/api/auth/learning/courses",
+  "/api/auth/learning/courses/{course_id}",
+  "/api/auth/learning/courses/{course_id}/chapters/{chapter_id}/tasks",
+  "/api/auth/learning/courses/{course_id}/chapters/{chapter_id}/tasks/{task_id}",
+  "/api/auth/learning/routes",
+  "/api/auth/learning/routes/{route_id}/draft",
+  "/api/auth/learning/routes/{route_id}"
+]

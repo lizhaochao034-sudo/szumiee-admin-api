@@ -18,8 +18,10 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
 ## 目录与注释规范
 
 - [应用入口](app/main.py) 创建 FastAPI 应用并注册路由。
-- [接口目录](app/api/) 放置路由。
-- [配置目录](app/core/) 管理环境配置。
+- [认证模块](app/auth/) 管理登录、会话、请求来源检查及通用 HTTP 响应策略。
+- [学习模块](app/learning/) 按课程、章节任务、路线草稿、名单与发布、大作业与附件组织。路由复用认证及数据库依赖，分发和草稿通过同一个路线查询模块读取详情。
+- [核心模块](app/core/) 管理应用配置、连接工厂、会话实现和共享学习数据的写入逻辑。
+- 分发、大作业等固定子路径在带 `:path` 的课程和路线详情前注册，避免被详情路由匹配。
 - Python 代码采用 Google 风格中文 docstring。先用中文概括职责，按需使用 `Args:`、`Returns:`、`Raises:` 说明参数、返回值和异常。
 
 ## 本地登录联调
@@ -65,11 +67,29 @@ POST 请求的 Origin 必须命中 AUTH_ORIGINS，否则返回 403。前端开�
 - `POST /api/auth/learning/routes` 接收 `{name, description?, period, stages:[{level,courses:[{course_id}]}]}`，返回新草稿详情（201）。阶段等级使用初阶、中阶、高阶，服务端保留已有等级对应的阶段 ID。可保存空草稿。
 - `PUT /api/auth/learning/routes/{route_id}/draft` 使用同样结构并附加 `expected_updated_at`，值为上次详情中的 `updated_at` 原文。保存后返回更新后的详情。并发变更、期次变更和非草稿状态返回 409。
 
-课程必须适用于路线期次，同一路线内不得重复安排同一门课。新增课程或移到其他阶段时，课程状态须为 `active`。既有的非可用课程可留在原阶段、调整原阶段内的顺序或移除。前置课程字段只接受省略或空值。本阶段的写入范围是路线草稿。
+课程必须适用于路线期次，同一路线内不得重复安排同一门课。新增课程或移到其他阶段时，课程状态须为 `active`。既有的非可用课程可留在原阶段、调整原阶段内的顺序或移除。前置课程字段只接受省略或空值。路线分发保留名单版本和原归属校验。对生成列结构，读取 `zg.account.route_id` 并更新来源 `zg.account.learning.route_id`。数据库角色须能读取学习字段并更新 `learning`，课程集合按共享库触发器规则维护。发布继续写入独立快照。
 
 运行 `PYTHONPATH=. .venv/bin/python tests/shared_route_draft.py` 可用隔离 PostgreSQL 验证权限、排序、并发保存和事务回滚。
 
-共享章节任务写入默认关闭。设置 `LEARNING_TASK_WRITE_ENABLED=true` 并重启 API 后，超级管理员可通过受信任的 Origin 新增、修改和删除任务。数据库角色需具备任务读写、章节锁定和任务引用检查所需权限。
+共享章节任务写入默认关闭。设置 `LEARNING_TASK_WRITE_ENABLED=true` 并重启 API 后，超级管理员可通过受信任的 Origin 新增、修改和删除任务。数据库角色需具备任务读写、章节锁定和任务引用检查所需权限，包括任务 `requirement` 的读取和写入、任务进度三列复合键的读取及待办引用核查。
 
-- `POST /api/auth/learning/courses/{course_id}/chapters/{chapter_id}/tasks` 使用客户端生成的 UUID 新增任务。
-- `PUT` 和 `DELETE` 在该路径后附加 `/{task_id}`，请求体需带上次读取返回的 `expected_revision`（值取任务的 `revision`）。过期版本和已被引用的任务删除返回 409。
+- `POST /api/auth/learning/courses/{course_id}/chapters/{chapter_id}/tasks` 使用客户端生成的 UUID 新增任务。`requirement` 可选 `required` 或 `optional`，省略时默认为 `required`。历史空值继续以 `null` 返回。
+- `PUT` 和 `DELETE` 在该路径后附加 `/{task_id}`，请求体需带上次读取返回的 `expected_revision`（值取任务的 `revision`）。编辑时省略 `requirement` 会保留原值，显式传入空值或非法值返回 422。过期版本、已被引用或无法安全核实引用的任务删除返回 409。
+
+## 本地回归测试
+
+在 WSL 中运行以下命令，覆盖课程、章节任务、路线草稿、名单发布和大作业附件。每组测试使用独立的临时 PostgreSQL 集群。
+
+```bash
+uv sync --locked
+.venv/bin/python tests/check_api_contract.py
+.venv/bin/python tests/run_regression.py
+```
+
+测试默认从 `/usr/lib/postgresql/18/bin` 读取 `initdb` 与 `pg_ctl`。若实际安装路径不同，请用 `PG_BIN` 指定。可在命令末尾追加 `course`、`task`、`route`、`distribution` 或 `assignment` 选择场景。
+
+[GitHub Actions 工作流](.github/workflows/api-regression.yml) 在 push 和 PR 时运行契约检查与隔离库回归。契约检查核对默认配置下的 OpenAPI 和业务路径注册顺序，本地自定义了 `APP_TITLE` 时请使用项目默认标题执行检查。
+
+共享库读取和大作业写入发生数据库故障时，可用响应头 `X-Request-ID` 在服务端查找 `learning_database_unavailable` 日志。日志包含操作、路由名称、耗时、异常类型和可用的 SQLSTATE。
+
+可在 Linux 或 WSL 的仓库根目录运行 `.venv/bin/python scripts/measure_assignment_upload_memory.py`，测量模拟并发上传的 Python 内存和进程 RSS。测量使用数据库写入替身，生产容量还需结合真实数据库和临时磁盘使用情况评估。
