@@ -1,3 +1,5 @@
+"""提供可独立于业务数据库访问的进程健康检查。"""
+
 from fastapi import APIRouter
 
 router = APIRouter(tags=["健康检查"])

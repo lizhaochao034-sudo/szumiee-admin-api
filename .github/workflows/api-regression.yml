@@ -1,0 +1,37 @@
+# 核对管理端 OpenAPI 和路由顺序，并在独立 PostgreSQL 中执行后端回归。
+name: API regression
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Check OpenAPI contract and route order
+        run: uv run --locked python tests/check_api_contract.py
+      - name: Run regression tests with isolated PostgreSQL
+        env:
+          PG_BIN: ${{ vars.PG_BIN }}
+        run: |
+          if [[ -z "$PG_BIN" ]]; then
+            export PG_BIN=/usr/lib/postgresql/16/bin
+            if [[ ! -x "$PG_BIN/initdb" || ! -x "$PG_BIN/pg_ctl" ]]; then
+              sudo apt-get update
+              sudo apt-get install -y postgresql-16
+            fi
+          fi
+          uv run --locked python tests/run_regression.py

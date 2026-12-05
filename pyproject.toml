@@ -1,3 +1,4 @@
+# 声明管理员后端包的 Python 版本和运行依赖；具体版本由 uv 锁定。
 [project]
 name = "szumiee-admin-api"
 version = "0.1.0"
@@ -11,5 +12,6 @@ dependencies = [
     "sqlalchemy>=2.0.45,<3",
     "fastapi>=0.115,<1",
     "pydantic-settings>=2,<3",
+    "python-multipart>=0.0.27,<1",
     "uvicorn>=0.34,<1",
 ]
