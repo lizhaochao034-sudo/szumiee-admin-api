@@ -8,21 +8,23 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.auth.dependencies import (
-    account_id_column, auth_settings, check_origin, check_password, columns,
-    current_admin, identity, identity_columns, login_shared, unavailable,
+    Admin, account_id_column, auth_settings, check_origin, check_password, columns,
+    current_admin, identity, identity_columns, shared_source, unavailable,
 )
-from app.auth.http import AuthRoute
+from app.auth.http import AuthRoute, ReadError
+from app.auth.password_reset import ChangeRequired, temporary_login
+from app.auth.profile import Profile, ProfilePatch, profile
 from app.auth.schemas import Identity, LoginBody
-from app.core.database import account_table
+from app.core.database import ROLES, account_table
 from app.core.security import COOKIE_NAME, COOKIE_PATH, SESSION_SECONDS, create_token, read_token
-from app.core.shared_auth import revoke_shared_session
+from app.core.shared_auth import find_shared_account, revoke_shared_session, credential_tag, save_shared_session
 
 
 router = APIRouter(prefix="/api/auth", tags=["auth"], route_class=AuthRoute)
 
 
 @router.post("/login")
-def login(body: LoginBody, request: Request, response: Response) -> Identity:
+def login(body: LoginBody, request: Request, response: Response) -> Identity | ChangeRequired:
     """验证账号密码，写入新会话，并设置本端 Cookie。
 
     \f
@@ -47,11 +49,26 @@ def login(body: LoginBody, request: Request, response: Response) -> Identity:
         raise invalid
     try:
         if settings.auth_mode == "shared":
-            user, token = login_shared(settings, engine, secret, login_name, password)
+            row = find_shared_account(shared_source(settings), account=login_name)
+            if row and row["must_change_password"]:
+                result = temporary_login(request, row["admin_account_id"], password, secret)
+                response.headers["Cache-Control"] = "no-store"
+                response.delete_cookie(COOKIE_NAME, path=COOKIE_PATH, secure=settings.cookie_secure,
+                                       httponly=True, samesite="lax")
+                return result
+            stored_hash = row["password_hash"] if row else None
+            if not check_password(password, stored_hash) or row is None or row["role"] not in ROLES:
+                raise invalid
+            user = Identity(id=row["admin_account_id"], name=row["name"], role=row["role"])
+            session_id = uuid4()
+            save_shared_session(engine, user.id, session_id, credential_tag(secret, stored_hash), row["role_version"])
+            token = create_token(user.id, session_id, secret, shared=True)
         else:
             with engine.connect() as connection:
                 stored_hash = connection.scalar(
-                    sa.select(columns.password_hash).where(columns.account == login_name)
+                    sa.select(columns.password_hash).where(
+                        columns.account == login_name, columns.disabled_at.is_(None)
+                    )
                 )
             if not check_password(password, stored_hash):
                 raise invalid
@@ -59,7 +76,10 @@ def login(body: LoginBody, request: Request, response: Response) -> Identity:
             with engine.begin() as connection:
                 row = connection.execute(
                     account_table.update()
-                    .where(columns.account == login_name, columns.password_hash == stored_hash)
+                    .where(
+                        columns.account == login_name, columns.password_hash == stored_hash,
+                        columns.disabled_at.is_(None),
+                    )
                     .values(session_id=session_id)
                     .returning(*identity_columns)
                 ).mappings().one_or_none()
@@ -81,8 +101,11 @@ def login(body: LoginBody, request: Request, response: Response) -> Identity:
     return user
 
 
-@router.get("/me")
-def me(request: Request) -> Identity:
+@router.get("/me", responses={
+    401: {"model": ReadError, "description": "未登录或会话失效"},
+    503: {"model": ReadError, "description": "认证或本人资料暂不可用"},
+})
+def me(request: Request, response: Response) -> Profile:
     """检查令牌和服务器会话，并返回当前账号信息。
 
     \f
@@ -90,14 +113,39 @@ def me(request: Request) -> Identity:
 
     Args:
         request: 携带会话 Cookie 的 HTTP 请求。
+        response: 用于禁止缓存资料的响应。
 
     Returns:
-        当前管理员身份。
+        当前管理员身份和本人资料。
 
     Raises:
         HTTPException: 会话无效或认证服务不可用。
     """
-    return current_admin(request)
+    response.headers["Cache-Control"] = "no-store"
+    return profile(request, current_admin(request))
+
+
+@router.patch("/me", summary="更新本人资料", responses={
+    401: {"model": ReadError, "description": "请先登录"},
+    403: {"model": ReadError, "description": "来源不受信任"},
+    404: {"model": ReadError, "description": "头像不存在或不可见"},
+    503: {"model": ReadError, "description": "资料库或认证暂不可用"},
+})
+def update_me(body: ProfilePatch, request: Request, response: Response, admin: Admin) -> Profile:
+    """保存当前账号自己的个人资料。
+
+    Args:
+        body: 要更新的姓名、联系方式或头像引用。
+        request: 携带可信来源及服务配置的请求。
+        response: 用于禁止缓存个人资料的响应。
+        admin: 已认证的管理员身份。
+
+    Returns:
+        更新后的本人资料和当前角色。
+    """
+    check_origin(request)
+    response.headers["Cache-Control"] = "no-store"
+    return profile(request, admin, body)
 
 
 @router.post("/logout", status_code=204)

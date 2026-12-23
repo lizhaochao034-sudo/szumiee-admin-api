@@ -1,0 +1,12 @@
+DO $$ BEGIN
+ IF EXISTS (SELECT FROM zg.admin_account_audit) OR EXISTS (SELECT FROM zg.admin_account WHERE role_version<>1 OR disabled_at IS NOT NULL OR must_change_password OR created_at IS NOT NULL)
+ THEN RAISE EXCEPTION '保留账号状态与审计，需先核对变更'; END IF;
+END $$;
+DROP TRIGGER admin_account_version ON zg.admin_account;
+DROP FUNCTION zg.admin_account_version_guard();
+DROP TABLE zg.admin_account_audit;
+ALTER TABLE zg.admin_account ALTER COLUMN role DROP DEFAULT, DROP COLUMN created_at, DROP COLUMN created_by, DROP COLUMN disabled_at, DROP COLUMN disabled_by, DROP COLUMN role_version, DROP COLUMN role_changed_at, DROP COLUMN role_changed_by, DROP COLUMN must_change_password;
+REVOKE ALL ON zg.admin_account FROM zg5175_accounts_create; REVOKE USAGE ON SCHEMA zg FROM zg5175_accounts_create; DROP ROLE zg5175_accounts_create;
+REVOKE ALL ON zg.admin_account FROM zg5175_accounts_status; REVOKE USAGE ON SCHEMA zg FROM zg5175_accounts_status; DROP ROLE zg5175_accounts_status;
+REVOKE ALL ON zg.admin_account FROM zg5175_accounts_role; REVOKE USAGE ON SCHEMA zg FROM zg5175_accounts_role; DROP ROLE zg5175_accounts_role;
+REVOKE ALL ON zg.admin_account FROM zg5175_accounts_reset; REVOKE USAGE ON SCHEMA zg FROM zg5175_accounts_reset; DROP ROLE zg5175_accounts_reset;

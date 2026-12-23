@@ -1,4 +1,4 @@
-"""运行共享学习接口的回归场景。
+"""运行管理员 API 的隔离数据库回归场景。
 
 用法：.venv/bin/python tests/run_regression.py [suite ...]。省略场景名时运行全部场景。
 """
@@ -10,6 +10,7 @@ import sys
 
 TESTS = Path(__file__).resolve().parent
 SUITES = {
+    "readiness": "check_readiness.py",
     "course": "shared_course_create.py",
     "route": "shared_route_draft.py",
     "task": "shared_task_write.py",
@@ -17,6 +18,9 @@ SUITES = {
     "distribution": "shared_route_distribution.py",
     "progress": "shared_learning_progress.py",
 }
+SUITES.update({path.stem.removesuffix("_postgres"): path.name
+               for path in sorted(TESTS.glob("*_postgres.py"))})
+SUITES["course_versions"] = "shared_course_versions.py"
 
 
 def main():

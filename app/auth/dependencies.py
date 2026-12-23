@@ -1,10 +1,9 @@
 """会话查询、认证配置及浏览器来源依赖。"""
 
-from functools import lru_cache
 from hmac import compare_digest
 from threading import BoundedSemaphore
 from typing import Annotated
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import sqlalchemy as sa
 from fastapi import Depends, HTTPException, Request
@@ -13,13 +12,12 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.auth.schemas import Identity
 from app.core.config import Settings
-from app.core.database import ROLES, account_table, database_engine
-from app.core.security import COOKIE_NAME, create_token, read_token, verify_password
+from app.core.database import ROLES, account_table, pooled_engine
+from app.core.security import COOKIE_NAME, read_token, verify_password
 from app.core.shared_auth import (
     credential_tag,
     find_shared_account,
     revoke_shared_session,
-    save_shared_session,
     shared_session_tag,
 )
 
@@ -40,7 +38,6 @@ def unavailable() -> HTTPException:
     return HTTPException(status_code=503, detail="服务暂不可用")
 
 
-@lru_cache(maxsize=1)
 def auth_engine(database_url: str) -> Engine:
     """按连接地址复用本进程的认证连接池。
 
@@ -50,7 +47,7 @@ def auth_engine(database_url: str) -> Engine:
     Returns:
         SQLAlchemy 引擎。
     """
-    return database_engine(database_url)
+    return pooled_engine(database_url)
 
 
 def auth_settings(request: Request) -> tuple[Settings, Engine, str]:
@@ -145,32 +142,6 @@ def check_password(password: str, stored_hash: str | None) -> bool:
         _password_slots.release()
 
 
-def login_shared(settings: Settings, engine: Engine, secret: str, account: str, password: str) -> tuple[Identity, str]:
-    """校验共享账号并在本服务创建会话。
-
-    Args:
-        settings: 共享账号来源等运行配置。
-        engine: 本端认证数据库引擎。
-        secret: 会话签名密钥。
-        account: 已规范化的登录名。
-        password: 本次登录提交的密码。
-
-    Returns:
-        管理员身份与签发的会话令牌。
-
-    Raises:
-        HTTPException: 凭证无效或认证服务不可用。
-    """
-    row = find_shared_account(shared_source(settings), account=account)
-    stored_hash = row["password_hash"] if row is not None else None
-    if not check_password(password, stored_hash) or row is None or row["role"] not in ROLES:
-        raise HTTPException(status_code=401, detail="账号或密码错误")
-    user = Identity(id=row["admin_account_id"], name=row["name"], role=row["role"])
-    session_id = uuid4()
-    save_shared_session(engine, user.id, session_id, credential_tag(secret, row["password_hash"]))
-    return user, create_token(user.id, session_id, secret, shared=True)
-
-
 def current_shared(settings: Settings, engine: Engine, secret: str, account_id: str, session_id: UUID) -> Identity | None:
     """核对本端会话与共享账号当前状态。
 
@@ -184,14 +155,22 @@ def current_shared(settings: Settings, engine: Engine, secret: str, account_id: 
     Returns:
         有效管理员身份，或在会话失效时返回 None。
     """
-    tag = shared_session_tag(engine, account_id, session_id)
-    if tag is None:
+    session = shared_session_tag(engine, account_id, session_id)
+    if session is None:
         return None
     row = find_shared_account(shared_source(settings), account_id=account_id)
-    if row is None or row["role"] not in ROLES or not compare_digest(tag, credential_tag(secret, row["password_hash"])):
+    tag, version = session
+    if (
+        row is None or row["role"] not in ROLES or row["must_change_password"]
+        or version != row["role_version"]
+        or not compare_digest(tag, credential_tag(secret, row["password_hash"]))
+    ):
         revoke_shared_session(engine, account_id, session_id)
         return None
-    return Identity(id=row["admin_account_id"], name=row["name"], role=row["role"])
+    user = Identity(id=row["admin_account_id"], name=row["name"], role=row["role"])
+    user._login_version = version
+    user._shared_session = True
+    return user
 
 
 def current_admin(request: Request) -> Identity:
@@ -220,7 +199,8 @@ def current_admin(request: Request) -> Identity:
                 with engine.connect() as connection:
                     row = connection.execute(
                         sa.select(*identity_columns).where(
-                            account_id_column == account_id, columns.session_id == session_id
+                            account_id_column == account_id, columns.session_id == session_id,
+                            columns.disabled_at.is_(None),
                         )
                     ).mappings().one_or_none()
                 if row is not None:

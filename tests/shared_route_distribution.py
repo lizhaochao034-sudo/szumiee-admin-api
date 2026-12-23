@@ -7,9 +7,11 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime
 import json
 import os
+import subprocess
 from threading import Event
 from time import monotonic, sleep
 from unittest.mock import patch
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from postgres_fixture import ORIGIN, ROOT, migrate_auth, run_isolated
@@ -20,7 +22,12 @@ ACCOUNTS = """
 ALTER TABLE zg.account
   ADD COLUMN username text,
   ADD COLUMN name text,
-  ADD COLUMN roles text[];
+  ADD COLUMN roles text[],
+  ADD COLUMN personal jsonb,
+  ADD COLUMN camp_periods integer[];
+CREATE TABLE zg.account_term (account_id text, kind text, ended_at timestamptz);
+CREATE TABLE zg.admin_camp_group (leader_account_id text);
+CREATE TABLE zg.member_identity (account_id text PRIMARY KEY, school text, department text);
 """
 WRITABLE_ROUTE = """
 ALTER TABLE zg.account ADD COLUMN route_id text REFERENCES zg.route;
@@ -53,10 +60,72 @@ CREATE TRIGGER fill_account_collections BEFORE INSERT OR UPDATE OF learning ON z
 FOR EACH ROW EXECUTE FUNCTION zg.fill_account_collections();
 """
 GRANTS = """
-GRANT SELECT (username, name, roles, route_id) ON zg.account TO course_writer;
+GRANT SELECT (username, name, roles, route_id, personal, camp_periods, account_id) ON zg.account TO course_writer;
+GRANT SELECT ON zg.account_term TO course_writer;
+GRANT SELECT ON zg.admin_camp_group TO course_writer;
+GRANT SELECT ON zg.member_identity TO course_writer;
 GRANT SELECT ON zg.learning_student_identity TO course_writer;
 GRANT SELECT, INSERT, UPDATE ON zg.learning_route_release TO course_writer;
 """
+
+
+SERVICE_ROUTE_CHECK = r'''
+import asyncio
+import json
+import os
+import sys
+from uuid import UUID
+from app.core.security import COOKIE_NAME, create_token
+from app.main import app
+
+
+async def read_routes(account_id, expected_status=200):
+    """以临时库中的学员会话调用培养端路线入口。"""
+    headers = []
+    if account_id:
+        token = create_token(UUID(int=account_id), UUID(int=account_id + 10), os.environ['JWT_SECRET'])
+        headers.append((b'cookie', f'{COOKIE_NAME}={token}'.encode()))
+    events = []
+
+    async def receive():
+        return {'type': 'http.request', 'body': b'', 'more_body': False}
+
+    async def send(event):
+        events.append(event)
+
+    await app(dict(type='http', method='GET', path='/api/learning/routes', headers=headers,
+                   root_path='', query_string=b'', scheme='http'), receive, send)
+    assert events[0]['status'] == expected_status, events
+    return json.loads(b''.join(event.get('body', b'') for event in events[1:]))
+
+
+async def scenario():
+    route_id, courses = json.loads(sys.argv[1])
+    await read_routes(None, 401)
+    assert (await read_routes(2))['routes'] == []
+    bound = (await read_routes(1))['routes']
+    assert len(bound) == 1 and bound[0]['route_id'] == route_id
+    assert bound[0]['stages'][0]['courses'] == courses
+
+
+asyncio.run(scenario())
+'''
+
+
+def verify_service_route(db, route_id, courses):
+    """验证培养端以数据库中的学员会话回读同一份快照。
+
+    Args:
+        db: 临时数据库的初始化连接。
+        route_id: 学员当前分配的已发布路线编号。
+        courses: 培养端应读回的课程名称和版本。
+    """
+    socket = urlencode({'host': db.info.host, 'port': db.info.port})
+    service = ROOT.parent / 'szumiee-service-api'
+    env = {key: value for key, value in os.environ.items() if key not in {'PYTHONPATH', 'PYTHONHOME'}}
+    env.update(AUTH_MODE='shared', DATABASE_URL=f'postgresql://route_reader@/postgres?{socket}')
+    subprocess.run([service / '.venv/bin/python', '-c', SERVICE_ROUTE_CHECK, json.dumps([route_id, courses])],
+                   cwd=service, env=env, check=True, timeout=15)
 
 
 def race_reassignments(db, first_request, second_request):
@@ -76,7 +145,7 @@ def race_reassignments(db, first_request, second_request):
         AssertionError: 未观察到预期的阻塞关系，或首笔请求等待放行超时。
         TimeoutError: 等待请求线程上报会话号或返回结果超时。
     """
-    from app.learning import distribution
+    from app.learning.route import distribution
 
     lock_assignments = distribution.lock_student_assignments
     holder_pid = Future()
@@ -239,8 +308,19 @@ def run(db, *, generated=False):
         INSERT INTO zg.account (account_id, username, name, roles, {route_column}) VALUES
             ('s1', 'Learner1', '甲学员', ARRAY['student'], {route_value}),
             ('s2', 'Learner2', '乙学员', ARRAY['student'], {route_value}),
-            ('staff', 'LearnerStaff', '工作人员', ARRAY['admin'], {route_value})
-    """, (source, None, source))
+            ('staff', 'LearnerStaff', '工作人员', ARRAY['admin'], {route_value}),
+            ('member', 'MemberMgmt', '兼任部长成员', ARRAY['mgmt'], {route_value}),
+            ('student3', 'Learner3', '带身份学员', ARRAY['student'], {route_value})
+    """, (source, None, source, None, None))
+    db.execute("""
+        INSERT INTO zg.account_term VALUES
+            ('s1','student',NULL),('s2','student',NULL),('member','department_head',NULL),
+            ('student3','student',NULL),('student3','ta',NULL)
+    """)
+    db.execute("INSERT INTO zg.member_identity VALUES ('student3','深圳大学','工程部')")
+    db.execute("UPDATE zg.account SET camp_periods='{2025,2026,2026}' WHERE account_id='s2'")
+    db.execute("INSERT INTO zg.admin_camp_group VALUES ('s2')")
+    db.execute("INSERT INTO zg.account_term VALUES ('s2','ta',now())")
 
     def courses():
         """读取所有账号的课程子字段，确认复合字段的其他成员未变化。"""
@@ -251,18 +331,35 @@ def run(db, *, generated=False):
     initial_courses = courses() if generated else None
     if generated:
         assert dict(initial_courses) == {"mapped": None} | {
-            account_id: [{"course_id": account_id + "_course"}] for account_id in ("s1", "s2", "staff")
+            account_id: [{"course_id": account_id + "_course"}]
+            for account_id in ("s1", "s2", "staff", "member", "student3")
         }
     db.execute("INSERT INTO zg.learning_student_identity VALUES (%s, 's1')", (uuid4(),))
+    db.execute("INSERT INTO zg.learning_student_identity VALUES (%s, 's2')",
+               ('00000000-0000-0000-0000-000000000001',))
 
     # 仅搜索学员，并展示绑定状态和候选人确认改派所需的原路线。
     search = "/api/auth/learning/students"
     api("GET", search, 403, role="reader", query=b"q=learner")
     found = api("GET", search, query=b"q=learner")
-    assert student_ids(found) == ["s1", "s2"]
+    assert student_ids(found) == ["s1", "s2", "student3"]
+    default_candidates = api("GET", search)
+    assert student_ids(default_candidates) == ["s1", "s2", "student3", "member"]
+    assert default_candidates["students"][2]["school"] == "深圳大学"
+    camp = default_candidates["students"][1]
+    assert camp["department"] == "2026 年训练营"
+    assert camp["camp_departments"] == ["2026 年训练营", "2025 年训练营"]
+    assert camp["identities"] == ["camp_leader", "student"]
+    assert default_candidates["students"][2]["department"] == "工程部"
+    assert default_candidates["students"][2]["identities"] == ["student", "ta"]
+    first_page = api("GET", search, query=b"limit=2")
+    assert student_ids(first_page) == ["s1", "s2"] and first_page["next_offset"] == 2
+    second_page = api("GET", search, query=b"offset=2&limit=2")
+    assert student_ids(second_page) == ["student3", "member"] and second_page["next_offset"] is None
     assert found["students"][0] == {
         "student_id": "s1", "account": "Learner1", "name": "甲学员", "linked": True,
         "route_id": source, "route_name": "原分配路线",
+        "school": None, "grade": None, "department": None, "identities": ["student"], "camp_departments": [],
     }
     source_before = roster(source)
     before = roster(target)
@@ -291,6 +388,18 @@ def run(db, *, generated=False):
     assert first_release == (snapshot_v1, datetime.fromisoformat(first["published_updated_at"]),
                              datetime.fromisoformat(first["published_at"]))
 
+    db.execute("""
+        CREATE ROLE route_reader LOGIN;
+        CREATE TABLE zg.service_account (account_id uuid PRIMARY KEY, name text, roles text[], session_id uuid);
+        INSERT INTO zg.service_account SELECT lpad(to_hex(n), 32, '0')::uuid, '学员',
+            ARRAY['student'], lpad(to_hex(n + 10), 32, '0')::uuid FROM generate_series(1,2) AS n;
+        GRANT USAGE ON SCHEMA zg TO route_reader;
+        GRANT SELECT (account_id, name, roles, session_id) ON zg.service_account TO route_reader;
+        GRANT SELECT (account_id, route_id, roles) ON zg.account TO route_reader;
+        GRANT SELECT ON zg.learning_student_identity, zg.learning_route_release TO route_reader;
+    """)
+    verify_service_route(db, target, [{"name": "b"}, {"name": "a"}])
+
     # 拒绝编辑期间已变化的分配。确认改派后，源名单立即变化，现有发布内容不变。
     assign(target, ["s1", "s2"], {"s1": None}, first["revision"], 409)
     assert roster(source) == source_before and roster(target) == first
@@ -317,15 +426,54 @@ def run(db, *, generated=False):
     publish(target, second_draft, first, 409)  # 草稿版本正确，只有名单版本过期。
     assert release(target) == first_release
 
+    db.execute((ROOT / "migrations/shared/admin_course_versions.sql").read_text(encoding="utf-8"))
+    db.execute("GRANT SELECT ON zg.admin_course_version TO course_writer")
+    original_version = "00000000-0000-4000-8000-000000000001"
+    db.execute("""
+        INSERT INTO zg.admin_course_version
+            (course_id, version_id, version_number, draft_revision, name, snapshot, published_by)
+        VALUES ('c', %s, 1, repeat('a', 64), '课程发布一版', '{}', 'fixture');
+    """, (original_version,))
     second = publish(target, second_draft, moved)
     snapshot_v2 = {"name": "第二版路线", "description": "", "stages": [{
-        "name": "高阶", "courses": [{"course_id": "c", "name": "c"}],
+        "name": "高阶", "courses": [{"course_id": "c", "name": "课程发布一版", "course_version_id": original_version}],
     }]}
     assert second["published_updated_at"] == second_draft["updated_at"]
     assert release(target) == (snapshot_v2, datetime.fromisoformat(second["published_updated_at"]),
                                datetime.fromisoformat(second["published_at"]))
+    db.execute("""
+        INSERT INTO zg.admin_course_version
+            (course_id, version_id, version_number, draft_revision, name, snapshot, published_by)
+        VALUES ('c', '00000000-0000-4000-8000-000000000002', 2, repeat('b', 64), '课程发布二版', '{}', 'fixture');
+    """)
+    assert release(target)[0] == snapshot_v2
+    preview = api("GET", f"{ROUTES}/{target}/release", role="reader")
+    assert preview["snapshot"] == snapshot_v2
+    verify_service_route(db, target, [{"name": "课程发布一版", "course_version_id": original_version}])
     assert db.execute("SELECT count(*) FROM zg.learning_route_release").fetchone() == (1,)
     assert roster(target) == second and student_ids(second) == ["s1", "s2"]
+
+    # 明确采用旧版本后，即使新版本已存在，重新发布也使用旧版本。
+    pin_migration = (ROOT / "migrations/shared/admin_route_course_version.sql").read_text(encoding="utf-8")
+    db.execute(pin_migration)
+    db.execute(pin_migration)
+    draft_body = {"name": "第二版路线", "period": PERIOD, "expected_updated_at": second_draft["updated_at"]}
+    invalid = stage("高阶", "c")
+    invalid["courses"][0]["course_version_id"] = "00000000-0000-4000-8000-000000000999"
+    api("PUT", f"{ROUTES}/{target}/draft", 422, draft_body | {"stages": [invalid]})
+    valid = stage("高阶", "c")
+    valid["courses"][0]["course_version_id"] = original_version
+    pinned = api("PUT", f"{ROUTES}/{target}/draft", body=draft_body | {"stages": [valid]})
+    assert pinned["stages"][0]["courses"][0] == {
+        "course_id": "c", "name": "课程发布一版", "pos": 1,
+        "course_version_id": original_version, "course_version_number": 1,
+    }
+    second_draft = api("PUT", f"{ROUTES}/{target}/draft", body=draft_body | {
+        "expected_updated_at": pinned["updated_at"], "stages": [stage("高阶", "c")],
+    })
+    assert second_draft["stages"][0]["courses"] == pinned["stages"][0]["courses"]
+    second = publish(target, second_draft, roster(target))
+    assert release(target)[0] == snapshot_v2
 
     # 撤销名单即时生效，且不会重写第二版快照。
     second_release = release(target)

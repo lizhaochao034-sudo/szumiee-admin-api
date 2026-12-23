@@ -1,0 +1,106 @@
+[
+  {
+    "version": "30",
+    "file": "30/报名函数.sql.txt",
+    "source": "30_55437双端报名版本进度与结课八阶段联调/02_脚本/报名函数.sql",
+    "sha256": "e301c49671a0a19728015682ceefce4399069aa2130f423a3183e1371057c340",
+    "target": "zg",
+    "kind": "迁移"
+  },
+  {
+    "version": "30",
+    "file": "30/撤回报名权限及函数.sql.txt",
+    "source": "30_55437双端报名版本进度与结课八阶段联调/03_变更与回退/撤回报名权限及函数.sql",
+    "sha256": "4fb8c733c0742bcb4618dc7ba48c3c710cb80aa9ee12183659a33786897c49e9",
+    "target": "zg",
+    "kind": "回退"
+  },
+  {
+    "version": "31",
+    "file": "31/角色授权.sql.txt",
+    "source": "31_55437单任务与课程资料联调/02_脚本/角色授权.sql",
+    "sha256": "b9eee0cffc09f1b6bccde02bc51d8a28ac1e8b9325f25778c9358efe8ede9e58",
+    "target": "zg",
+    "kind": "授权"
+  },
+  {
+    "version": "31",
+    "file": "31/恢复原资料约束.sql.txt",
+    "source": "31_55437单任务与课程资料联调/03_变更与回退/恢复原资料约束.sql",
+    "sha256": "c9012f5ba7d334b9dac8198a024cf18f7c5f2a2c3a0a020abe100a06adacc9fd",
+    "target": "zg",
+    "kind": "回退"
+  },
+  {
+    "version": "31",
+    "file": "31/课程资料来源兼容.sql.txt",
+    "source": "31_55437单任务与课程资料联调/03_变更与回退/课程资料来源兼容.sql",
+    "sha256": "6b2e1d477ae86c3b6b0591c90a67c65742f66a8734bbfe33c07bebdd2a83b299",
+    "target": "zg",
+    "kind": "迁移"
+  },
+  {
+    "version": "48A",
+    "file": "48A/回退0.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/03_变更/回退0.sql",
+    "sha256": "57fe80b7818f64428bb1f3a24df5be24eb48a3fc4146962e2561064bc0edc404",
+    "target": "zg",
+    "kind": "回退"
+  },
+  {
+    "version": "48A",
+    "file": "48A/回退1.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/03_变更/回退1.sql",
+    "sha256": "f662999245eb63ff3d55dfe01baac0b9500370993c94e09cf744915dcbe108d4",
+    "target": "admin_auth",
+    "kind": "回退"
+  },
+  {
+    "version": "48A",
+    "file": "48A/迁移0.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/03_变更/迁移0.sql",
+    "sha256": "26021b390b71d50ad2d5f5e2f94b597404307064fde310a2660aaa93c59c888c",
+    "target": "zg",
+    "kind": "迁移"
+  },
+  {
+    "version": "48A",
+    "file": "48A/迁移1.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/03_变更/迁移1.sql",
+    "sha256": "e7b3cbf82f1a8bd67788deaed80690c472cdefbeb42d83a4cdc77392f83215cb",
+    "target": "admin_auth",
+    "kind": "迁移"
+  },
+  {
+    "version": "48B",
+    "file": "48B/回退.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/06_第三四轮身份与密码/03_变更/回退.sql",
+    "sha256": "32650456232a705277431eb493aa2caa8fa81e269f873e5ec0f45cbe7a08014a",
+    "target": "zg",
+    "kind": "回退"
+  },
+  {
+    "version": "48B",
+    "file": "48B/授权.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/06_第三四轮身份与密码/03_变更/授权.sql",
+    "sha256": "b6ff654c3734a4ca26092322822ab981cd12ad0cea0b0814dba29aa6f9ff5dbf",
+    "target": "zg",
+    "kind": "授权"
+  },
+  {
+    "version": "48C",
+    "file": "48C/回退.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/07_第五六轮开户与验收/03_变更/回退.sql",
+    "sha256": "78976da6cf3594efa3155becd4ba2d2b0e684fafb9abc21588848e9390ffe934",
+    "target": "zg",
+    "kind": "回退"
+  },
+  {
+    "version": "48C",
+    "file": "48C/授权.sql.txt",
+    "source": "48_第一阶段管理员账号管理与权限体系完善/07_第五六轮开户与验收/03_变更/授权.sql",
+    "sha256": "fdb5eebcf150fed7d1807423b73e8786b2f7e3a2abb7b32ab8bcdd4bbddacc24",
+    "target": "zg",
+    "kind": "授权"
+  }
+]

@@ -1,0 +1,1 @@
+ALTER TABLE admin_auth.shared_admin_session DROP COLUMN role_version;

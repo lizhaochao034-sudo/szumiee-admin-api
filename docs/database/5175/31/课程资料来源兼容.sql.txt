@@ -1,0 +1,31 @@
+BEGIN;
+SET LOCAL lock_timeout = '4s';
+DO $local$
+BEGIN
+    IF current_database() <> 'zhuogong_5175_integration'
+       OR current_setting('port') <> '55437'
+       OR current_setting('cluster_name') <> 'zg5175_integration'
+       OR current_setting('data_directory') <> '/home/yellowdou8713/projects/卓工平台/admin-integration-database/data'
+       OR inet_server_addr() IS NOT NULL THEN
+        RAISE EXCEPTION '仅允许指定的本机 55437 套接字';
+    END IF;
+END
+$local$;
+LOCK TABLE zg.course_material IN ACCESS EXCLUSIVE MODE;
+DO $check$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='zg.course_material'::regclass
+       AND convalidated AND conname='course_material_check' AND pg_get_constraintdef(oid)=$def$CHECK (((NULLIF(btrim(oss_key), ''::text) IS NOT NULL) OR (NULLIF(btrim(url), ''::text) IS NOT NULL)))$def$)
+       OR 2 <> (SELECT count(*) FROM pg_constraint WHERE conrelid='zg.course_material'::regclass
+       AND convalidated AND conname IN ('course_material_library_pair','course_material_library_version_fk')) THEN
+       RAISE EXCEPTION '表约束与预期不符';
+    END IF;
+END
+$check$;
+ALTER TABLE zg.course_material DROP CONSTRAINT course_material_check,
+  ADD CONSTRAINT course_material_check CHECK (
+    NULLIF(btrim(oss_key), '') IS NOT NULL OR NULLIF(btrim(url), '') IS NOT NULL
+    OR (library_file_id IS NOT NULL AND library_content_version IS NOT NULL
+        AND library_content_version > 0 AND oss_key IS NULL AND url IS NULL)
+);
+COMMIT;

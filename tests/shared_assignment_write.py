@@ -5,7 +5,9 @@
 import asyncio
 import json
 import os
+from tempfile import SpooledTemporaryFile
 from unittest import TestCase
+from unittest.mock import patch
 from uuid import uuid4
 
 
@@ -104,7 +106,9 @@ def run(db):
     """在连接 db 指向的临时库中建表、迁移认证及附件数据结构并准备测试账号。
     切换写入开关和数据库授权，断言上传、下载、失败回滚、版本冲突及历史记录更新。
     """
-    from app.learning.assignments import MAX_FILE_BYTES, assignment_settings
+    # 显式绑定夹具创建的临时套接字，避免从开发目录 .env 读取作业写连接。
+    os.environ['LEARNING_ASSIGNMENT_WRITE_DATABASE_URL'] = os.environ['LEARNING_DATABASE_URL']
+    from app.learning.assignment.router import MAX_FILE_BYTES
 
     db.execute(SCHEMA + ASSIGNMENTS)
     migrate_auth()
@@ -147,7 +151,7 @@ def run(db):
               ('attachments', ('资料.txt', b'reference'))]
     api('POST', PATH, 403, inputs)
     os.environ['LEARNING_ASSIGNMENT_WRITE_ENABLED'] = 'true'
-    assignment_settings.cache_clear()
+    app.state.settings = type(app.state.settings)()
     os.environ['LEARNING_COURSE_CREATOR_MAP'] = json.dumps({ids['super_admin']: 'mapped'})
     api('POST', PATH, 401, inputs, None)
     api('POST', PATH, 403, inputs, 'admin')
@@ -167,6 +171,27 @@ def run(db):
     assert '要求.pdf' not in line and '课程项目' not in line
     assert db.execute("SELECT count(*) FROM zg.assignment WHERE course_id = 'c'").fetchone() == (0,)
     db.execute('GRANT INSERT ON zg.assignment_file TO course_writer')
+    # 读取 PDF 文件头时出现临时 I/O 失败，也应按现有 503 契约响应。
+    with patch.object(SpooledTemporaryFile, 'read', side_effect=OSError('temporary read failure')):
+        assert api('POST', PATH, 503, inputs) == {'detail': '大作业保存暂不可用'}
+    assert api('GET', PATH, 200) == dict(items=[], can_write=True)
+
+    # 在要求 PDF 已入事务后模拟附件临时文件短读，主记录和 PDF 都应撤销。
+    read = SpooledTemporaryFile.read
+
+    def read_incomplete(stream, size=-1):
+        data = read(stream, size)
+        return data[:-1] if data == b'reference' else data
+
+    with patch.object(SpooledTemporaryFile, 'read', read_incomplete), TestCase().assertLogs(
+        'app', level='INFO',
+    ) as logs:
+        assert api('POST', PATH, 503, inputs) == {'detail': '大作业保存暂不可用'}
+    line = '\n'.join(logs.output)
+    assert 'category=file' in line and 'request_id=' in line and '资料.txt' not in line
+    assert 'transaction=rollback batch_size=2' in line
+    assert api('GET', PATH, 200) == dict(items=[], can_write=True)
+    assert db.execute('SELECT count(*) FROM zg.assignment_file').fetchone() == (0,)
     item = api('POST', PATH, 201, inputs)
     target = PATH + '/' + item['assignment_id']
     pdf = item['requirement_pdf']['download_url']
@@ -182,21 +207,36 @@ def run(db):
     api('PUT', target, 422, base + [('attachments', (f'more{i}.txt', b'more')) for i in range(5)])
     update = base + [('remove_attachment_ids', first['file_id']), ('attachments', ('new.txt', b'new'))]
     changed = api('PUT', target, 200, update)
-    assert changed['name'] == '新标题' and changed['description'] is None
+    assert changed['name'] == '新标题' and changed['description'] == '完成题目'
     assert changed['requirement_pdf'] == item['requirement_pdf']
     assert changed['revision'] != item['revision']
     api('PUT', target, 409, update)
     api('GET', first['download_url'], 404)
-    final = api('PUT', target, 200, [('name', '更换 PDF'), ('revision', changed['revision']),
+    cleared = api('PUT', target, 200, [('name', '清空描述'), ('revision', changed['revision']),
+                                       ('description', ' \t ')])
+    assert cleared['description'] is None
+    assert cleared['requirement_pdf'] == item['requirement_pdf']
+    final = api('PUT', target, 200, [('name', '更换 PDF'), ('revision', cleared['revision']),
+                                     ('description', '  新描述  '),
                                      ('requirement_pdf', ('替换.pdf', PDF + b' replacement'))])
+    assert final['description'] == '新描述'
     api('GET', pdf, 404)
     assert api('GET', final['requirement_pdf']['download_url'], 200) == PDF + b' replacement'
     assert db.execute('SELECT count(*) FROM zg.assignment_file WHERE assignment_id = %s',
                       (item['assignment_id'],)).fetchone() == (2,)
+    # 在临时集群模拟历史文件元数据缺少 size_bytes 的情况。
+    db.execute('ALTER TABLE zg.assignment_file ALTER COLUMN size_bytes DROP EXPRESSION')
+    db.execute('UPDATE zg.assignment_file SET size_bytes = NULL')
+    assert final['requirement_pdf']['size_bytes'] == len(PDF + b' replacement')
+    assert final['attachments'][0]['size_bytes'] == len(b'new')
+    assert api('GET', PATH, 200) == dict(items=[final], can_write=True)
     legacy_path = PATH.replace('/c/', '/other/')
     legacy = api('GET', legacy_path, 200)['items'][0]
     assert legacy['requirement_pdf'] is None
-    api('PUT', legacy_path + '/legacy', 200, [('name', 'Updated'), ('revision', legacy['revision'])])
+    updated_legacy = api('PUT', legacy_path + '/legacy', 200,
+                         [('name', 'Updated'), ('revision', legacy['revision'])])
+    assert updated_legacy['requirement_pdf'] is None
+    assert updated_legacy['description'] == 'Old'
     legacy_fields = db.execute("SELECT pdf_oss_key, ppt_required,status FROM zg.assignment WHERE assignment_id='legacy'")
     assert legacy_fields.fetchone() == ('legacy/key.pdf', True, 'published')
     assert db.execute('SELECT count(*) FROM zg.submission').fetchone() == (1,)

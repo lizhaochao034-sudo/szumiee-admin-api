@@ -1,95 +1,320 @@
 # 卓工协会综合管理后台 API
 
-项目使用 Python 3.14、FastAPI 和 uv。字段表见[字段表说明](docs/field-specs/README.md)。
+FastAPI 管理服务，为 `admin-frontend` 提供身份认证、管理员账号、成员与组织、课程与路线、作业、进度、排座、工程师认定、证书、徽章颁发、通知及资料管理。学员服务 `szumiee-service-api` 单独运行。两端按权限访问共享业务数据，管理端还用 `admin_auth` 保存认证及会话数据。
 
-## 在 Ubuntu（WSL）启动
+[接口文档](API_REFERENCE.md) · [OpenAPI 快照](tests/openapi_baseline.json) · [数据库与运维](docs/operations.md) · [异步任务](docs/admin_tasks.md) · [协作约定](AGENTS.md)
 
-安装 uv 后，在仓库根目录运行以下命令。
+## 从哪里开始
 
-```bash
+| 目标 | 最少需要 |
+|---|---|
+| 查字段、错误响应与路由 | 阅读接口文档、OpenAPI 快照和 [路由顺序基线](tests/route_order_baseline.json) |
+| 启动 API、查看 Swagger、检查契约 | Ubuntu / WSL 2、Python 3.14、uv，使用锁定依赖即可 |
+| 用测试账号登录 | 独立 PostgreSQL 认证库、迁移身份、运行身份和 JWT 密钥 |
+| 读取或写入共享业务 | 匹配版本的业务结构、业务身份、权限映射及对应连接。仅初始化认证库不能获得这些数据 |
+| 执行异步导出或通知 | 共享管理员会话、任务表与角色、队列 Redis、投递进程和 Worker，以及对应业务授权 |
+
+## 快速启动
+
+在**新克隆、没有现网配置的后端仓库根目录**执行。Python 版本范围见 [pyproject.toml](pyproject.toml)，依赖版本见 [uv.lock](uv.lock)。默认开发配置下，无需连接数据库即可检查应用装配。
+
+~~~bash
+uv --version
 uv sync --locked
+uv run --locked python tests/check_api_contract.py
 uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
-```
+~~~
 
-- [健康检查](http://localhost:8001/health) 返回 HTTP 200 和 `{"status":"ok"}`。
-- [Swagger UI](http://localhost:8001/docs) 提供交互式接口文档。
-- 如需设置应用标题，可将 [环境变量示例](.env.example) 复制为 `.env`，再修改 `APP_TITLE`。
+另开终端检查服务。8001 被占用时选择空闲端口，并同步更新前端的 `ADMIN_API_PROXY_TARGET`。前端来源示例为 `http://127.0.0.1:5173`。
 
-## 目录与注释规范
+~~~bash
+curl -i http://127.0.0.1:8001/health
+curl -i http://127.0.0.1:8001/ready
+~~~
 
-- [应用入口](app/main.py) 创建 FastAPI 应用并注册路由。
-- [认证模块](app/auth/) 管理登录、会话、请求来源检查及通用 HTTP 响应策略。
-- [学习模块](app/learning/) 按课程、章节任务、路线草稿、名单与发布、大作业与附件组织。路由复用认证及数据库依赖，分发和草稿通过同一个路线查询模块读取详情。
-- [核心模块](app/core/) 管理应用配置、连接工厂、会话实现和共享学习数据的写入逻辑。
-- 分发、大作业等固定子路径在带 `:path` 的课程和路线详情前注册，避免被详情路由匹配。
-- Python 代码采用 Google 风格中文 docstring。先用中文概括职责，按需使用 `Args:`、`Returns:`、`Raises:` 说明参数、返回值和异常。
+- [健康检查](http://127.0.0.1:8001/health) 返回 200 和 `{"status":"ok"}` 表示进程可响应。
+- [就绪检查](http://127.0.0.1:8001/ready) 检查配置涉及的认证、学习数据及启用的业务依赖。未配置数据库时预期 503 和 `not_ready`。即使返回 200，也要另验登录、业务权限、Redis 和 Worker。
+- [Swagger UI](http://127.0.0.1:8001/docs) 与 [运行时 OpenAPI](http://127.0.0.1:8001/openapi.json) 可用于核对接口。当前快照含 105 条路径、123 个操作，其中 7 条为异步任务路径。
+
+### 配置来源
+
+应用读取**运行进程当前目录**下的 `.env` 及进程环境变量。用 [配置示例](.env.example) 核对基础字段，完整字段以 [config.py](app/core/config.py) 和 [TaskSettings](app/tasks/store.py) 为准。独立测试库、原机受管服务和部署环境分别配置。不要从他人机器复制 `.env`、`.venv`、数据库文件或会话凭据。
 
 ## 本地登录联调
 
-先由数据库管理员在 PostgreSQL szumiee_login 创建 admin_auth schema 并交给同名迁移角色，再创建 admin_login 运行角色。应用使用 DATABASE_URL，迁移和种子命令使用 MIGRATION_DATABASE_URL。JWT_SECRET 至少 32 字节，两端使用不同的随机值。
+此节仅用于从零建立 **local 模式的专用测试库**。若只需使用已配置的 55437，跳过整节。下面的迁移、授权和种子命令会写库。先停止上节独立进程，替换示例连接信息并确认目标为空白测试库。不要向共享库、在用联调库或历史库执行。
 
-~~~bash
-uv run --locked alembic upgrade head
-read -rsp '测试账号密码：' SEED_PASSWORD
-printf '\n'
-SEED_PASSWORD="$SEED_PASSWORD" uv run --locked python -m app.seed --account demo-admin --name 联调账号 --role admin
-unset SEED_PASSWORD
+1. 在本地测试 PostgreSQL 中准备一个专用数据库（例如 `szumiee_login`）。由 DBA 创建登录角色 `admin_login` 和迁移角色（例如 `admin_auth`），并将库内的 `admin_auth` schema 设为迁移角色所有。预建 `admin_appointment_writer` 供 0004 授权。迁移脚本会向 `admin_login` 授予运行权限。
+2. 根据测试库地址和角色修改以下示例。命令假定 PostgreSQL 客户端已通过本机受保护的密码文件（如 `~/.pgpass`）取得两个角色的凭据。请在同一个 Bash 终端里配置环境变量、迁移并初始化测试管理员。也可使用 [.env.example](.env.example) 作为本地 `.env` 的起点。
+
+   ~~~bash
+   (
+   set -e
+   export AUTH_MODE=local
+   export DATABASE_URL='postgresql://admin_login@127.0.0.1:5432/szumiee_login'
+   export MIGRATION_DATABASE_URL='postgresql://admin_auth@127.0.0.1:5432/szumiee_login'
+   export JWT_SECRET="$(openssl rand -hex 32)"
+   export AUTH_ORIGINS='http://localhost:5173,http://127.0.0.1:5173'
+   export COOKIE_SECURE=false
+   uv run --locked alembic upgrade head
+   psql -X -v ON_ERROR_STOP=1 "$MIGRATION_DATABASE_URL" -c 'GRANT SELECT ON admin_auth.alembic_version TO admin_login;'
+   read -rsp '测试账号密码：' SEED_PASSWORD
+   printf '\n'
+   SEED_PASSWORD="$SEED_PASSWORD" uv run --locked python -m app.seed --account demo-admin --name 联调账号 --role admin
+   unset SEED_PASSWORD
+   unset MIGRATION_DATABASE_URL
+   uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
+   )
+   ~~~
+
+3. 建议从同源管理 Web 登录。写请求需要被信任的 Origin，直接使用 Swagger 时也要核对请求来源。登录接口为 `POST /api/auth/login`。请求为 `{"account":"demo-admin","password":"<刚才输入的测试密码>"}`，成功返回 `{id,name,role}` 并设置会话 Cookie。带该 Cookie 请求 `GET /api/auth/me` 可回读身份和本人资料，`POST /api/auth/logout` 撤销会话并返回 204。直接用 Swagger 调用时，将 `http://127.0.0.1:8001` 加入 `AUTH_ORIGINS` 并重启 API。使用管理 Web 时填 Web 页面的实际 Origin。
+
+种子命令支持 `admin` 和 `super_admin`。在同一测试库重复执行会保留账号 ID 并撤销旧会话。真实凭据通过目标环境注入，仓库中使用占位值。
+
+## 共享库联调与部署
+
+新环境请向项目维护者确认测试库版本、角色授权和业务迁移清单。只拿到 API 仓库时，可以先验证健康检查和契约，不能仅靠认证迁移重建共享业务库。
+
+5175 配套的 8001 使用 `AUTH_MODE=shared`。这里的 shared 描述账号与业务数据的接入方式，本机目标为 55437。与独立测试的 local 模式分开验证。
+
+|配置或入口|作用与排查方向|
+|---|---|
+|`DATABASE_URL`|本机认证库的会话连接。认证库版本由 Alembic 管理|
+|`SHARED_AUTH_DATABASE_URL`、`LEARNING_DATABASE_URL`|业务账号与学习数据连接。校对库、角色、模式、迁移及最小权限|
+|`AUTH_ORIGINS`、`COOKIE_SECURE`、`JWT_SECRET`|可信网页来源、Cookie 传输限制和会话密钥。来源包含协议及端口，真实值由受保护配置注入|
+|各域写入开关与专用连接|读取成功不代表允许提交。先查能力响应、角色与业务映射，再核对专用连接和开关|
+|[运行手册](docs/operations.md) 与 [配置示例](.env.example)|用于核对字段和准备隔离环境。不得把真实密钥写入 README、测试报告或 Git|
+
+认证库的 `alembic upgrade head` 不会自动完成业务库全部 SQL 和独立授权。第 48 项的账号迁移、角色授权及回退材料另存于原机 `管理员后台前端开发/04_正式前端开发/完善/48_第一阶段管理员账号管理与权限体系完善/`。换机前须核对各批次的实际版本与回退前提，禁止批量重放历史 SQL。
+
+
+共享账号联调使用 `AUTH_MODE=shared`、`SHARED_AUTH_DATABASE_URL` 及已迁移的本地认证库。共享学习数据使用 `LEARNING_DATABASE_URL`。迁移顺序、数据库授权、功能写开关和 P01 两端上线步骤见[运行手册](docs/operations.md)。
+
+生产使用 `PRODUCTION_STRICT=true`。业务写入开关、专用连接和映射由应用启动时加载并校验；修改生产配置后须重启 API。关闭的写入不使用专用连接，开户预览仍可只读校验，但不能确认。开发模式保留各功能原有的配置读取方式。认证终审只有在开发模式且未提供 `CERTIFICATION_WRITE_DATABASE_URL` 时，才尝试旧的 `CERTIFICATION_DATABASE_URL`；显式空值不会回退。
+
+## 代码与文档导航
+
+~~~text
+app/
+├── main.py                      FastAPI 应用与路由装配
+├── api/                         健康检查与通用契约描述
+├── core/                        配置、数据库连接与通用依赖
+│   ├── database.py              连接池及跨域一致性只读事务初始化
+│   └── readiness.py             生产启动校验与只读就绪检查
+├── auth/                        登录、会话、本人资料、密码重置
+├── admin_accounts/              独立开户、启停、升降级及旧 local 任免
+├── learning/                    课程、路线、分发、作业、进度
+│   ├── dependencies.py          学习读事务及路线/课程版本的写入初始化
+│   ├── course/、version/        课程草稿、章节和发布版本
+│   ├── route/                   路线编排、发布、匹配与分配
+│   ├── progress/                学员进度查询与教师结课确认
+│   ├── assignment/              作业契约及附件
+│   ├── task/                    课程章节任务
+│   └── summary/                 课程汇总与查询
+├── tasks/                       异步任务
+│   ├── router.py、authorization.py  接单、会话和授权
+│   ├── store.py、workers.py       任务状态、投递与执行
+│   ├── redis_clients.py          队列与缓存连接
+│   └── certificate_export.py、notifications.py  导出与通知处理
+├── members/                     成员查询、变更及账号导入
+├── organizations/               部门、训练营及分组
+│   └── schemas.py               目录、分组与批量变更的请求响应模型
+├── teaching_assistants/         助教任期、撤销及权限范围
+│   └── schemas.py               任期、分工与撤任的请求响应模型
+├── certification/               工程师认定、证书及人工授级
+├── badges/                      徽章与图标
+│   ├── schemas.py               徽章、授予与历史的请求响应模型
+│   ├── repository.py            徽章、授予记录与成员档案的读写
+│   └── service.py               徽章维护、图标读取与授予用例
+├── notifications/               通知
+│   ├── schemas.py               受众、发送与回执的请求响应模型
+│   ├── repository.py            通知、回执与发送记录的读写
+│   └── service.py               受众解析、发送与列表用例
+├── library/                     资料文件、目录和路线归档资料
+│   └── route_archives.py        保留发布快照中的固定资料版本查询
+├── overview/                    协会概览
+├── seating/                     年度排座与学校查询缓存
+├── seed.py                      本地管理员初始化
+└── seed_shared_admin.py         共享管理员初始化
+docs/database/5175/             本机历史增量、哈希和演练边界
+migrations/
+├── versions/                    本地认证库 Alembic 迁移
+└── shared/                      共享业务库 SQL 迁移
+scripts/admin_tasks.py            队列、Worker、投递和维护入口
+scripts/check_code_style.py       只读 Python 规范审计
+scripts/demo_teaching_assistants.py  本地助教流程的隔离接口与样例数据
+tests/
+├── check_readiness.py            隔离验证生产配置、启动和就绪检查
+├── engine_lifecycle_postgres.py  多角色连接池生命周期回归
+├── j2_transaction_probe.py      合成库事务属性、快照、实际超时与归还验证
+├── v104_acceptance_sample.py     学习情况与助教管理的本地样例启动器
+├── v104_course_fixture_check.py  核对课程、附件和导入前后的演示统计
+├── v104_certification_fixture.py  独立认证读写及共享会话回归，可启动本地 API
+├── v104_certification_integration.py  综合验收样例的认证证据和隔离写入装配
+├── check_api_contract.py        OpenAPI 与路由顺序断言
+├── openapi_baseline.json        OpenAPI 契约基线
+└── run_regression.py            隔离回归入口
+docs/
+├── field-specs/                  字段表说明
+└── operations.md                数据库、权限与部署运行手册
 ~~~
 
-种子命令按登录名写入一个账号，重复执行保留账号 ID 并撤销旧会话。支持 admin 和 super_admin。
+业务契约见 [API_REFERENCE.md](API_REFERENCE.md)。路由装配及 Python 规范见 [AGENTS.md](AGENTS.md)，自动验证入口见 [CI 工作流](.github/workflows/api-regression.yml)。
 
-- POST /api/auth/login 接受 {"account": "…", "password": "…"}，成功返回 {id,name,role}。
-- GET /api/auth/me 校验当前会话，成功返回相同结构。
-- POST /api/auth/logout 撤销当前会话、清除本端 Cookie，成功返回 204。
-- 凭据或会话无效时返回 401。认证配置不完整或数据库查询失败时返回 503。
+## 学习模块导航
 
-POST 请求的 Origin 必须命中 AUTH_ORIGINS，否则返回 403。前端开发代理应原样转发该头。多个来源用逗号分隔。会话使用 admin_session HttpOnly Cookie，有效期 30 分钟。同一账号的新登录会撤销旧会话。HTTPS 部署时设置 COOKIE_SECURE=true。
+`app/main.py` 保持原路由注册顺序。`app/learning/` 下按子域定位路由和实现。
 
-## 共享学习数据
+| 子域 | 入口及关联文件 |
+| --- | --- |
+| summary | router.py、repository.py 处理课程汇总与查询 |
+| assignment | router.py、contract.py、files.py、uploads.py 处理作业与文件 |
+| version | router.py、schemas.py 处理课程版本 |
+| task | router.py、storage.py 处理学习任务 |
+| course | router.py、schemas.py、drafts.py、storage.py 处理课程与草稿 |
+| progress | router.py、confirmations.py 处理进度与教师结课 |
+| route | router.py、schemas.py、repository.py、storage.py、workflow.py、match.py、distribution.py 处理路线与分发 |
 
-设置 `LEARNING_DATABASE_URL` 后，管理员 API 从共享库读取路线与课程。共享登录还需 `AUTH_MODE=shared`、`SHARED_AUTH_DATABASE_URL` 和已经迁移的本地认证库。
+公共依赖、权限、诊断及能力路由保留在学习域根目录。为保持同名模型的 OpenAPI 标识稳定，Counts、Badge 位于 progress/__init__.py，路线匹配模型保留在 route_match.py。接口基线见 tests/openapi_baseline.json 和 tests/route_order_baseline.json。变更导入时同时检查 tests、scripts 与管理员前端的隔离 API 夹具。
 
-课程新增使用同一个学习库连接。数据库角色在原有学习读取权限之外，需要 `zg.account(account_id)` 的读取权限，以及以下列的插入权限。
+## 分层与依赖规则
 
-- `zg.course(course_id, name, description, level, status, created_by, created_at, updated_at)`
-- `zg.course_cohort(course_id, cohort_id, pos)`
-- `zg.chapter(course_id, chapter_id, pos, name, no)`
+[main.py](app/main.py) 创建应用，处理启动配置校验和退出时的连接池释放，按顺序注册路由。固定子路径应先于可能覆盖它的 `:path` 详情路由注册。修改请求或响应后同步核对接口文档、OpenAPI、路由顺序基线和前端调用。
 
-配置 `LEARNING_COURSE_CREATOR_MAP`，从后台账号 ID 映射到维护方确认的业务账号 ID，例如 `{"admin_account_id":"business_account_id"}`。修改配置后重启 API。没有映射时课程写入保持关闭。
+| 层次 | 主要职责 | 示例 |
+|---|---|---|
+| 接口与模型 | 解析路径、校验字段、注入身份、返回 HTTP 响应 | [通知路由](app/notifications/router.py)、[请求模型](app/notifications/schemas.py) |
+| 业务用例 | 校验操作资格、版本与业务范围，协调事务和结果 | [通知服务](app/notifications/service.py)、[管理员状态](app/admin_accounts/lifecycle.py) |
+| 数据访问 | 查询、写入、行映射与并发约束 | [通知仓储](app/notifications/repository.py)、[课程存储](app/learning/course/storage.py) |
+| 共享基础 | 配置、连接池、就绪检查、认证与会话 | [数据库](app/core/database.py)、[鉴权依赖](app/auth/dependencies.py) |
 
-隔离库回归命令为 `PYTHONPATH=. .venv/bin/python tests/shared_course_create.py`。测试会启动临时 PostgreSQL，验证课程、期次及章节的事务写入、读取和回滚。
+通常按业务域定位代码，简单接口可直接调用仓储。现存两个需要关注的边界：
 
-### 路线草稿
+- [进度路由](app/learning/progress/router.py) 同时包含响应模型、SQL 与接口处理。修改统计口径时，用 [进度回归](tests/shared_learning_progress.py) 同时核对旧报名、固定课程版本和学员可见范围。
+- 学习域引用成员归属规则，成员等多个业务域又复用 [learning/common.py](app/learning/common.py) 与 [learning/dependencies.py](app/learning/dependencies.py)。新增跨域逻辑时区分通用分页、连接和具体业务规则，避免业务模块互相调用路由处理函数。
 
-路线草稿写入默认关闭。设置 `LEARNING_ROUTE_WRITE_ENABLED=true` 并重启 API 后，具备业务创建人映射的超级管理员才可通过受信任的 Origin 提交。学习库须已应用[路线阶段兼容迁移](migrations/shared/route_stages.sql)。共享库迁移与本地会话库的 Alembic 迁移分开运行。仅在尚未迁移的共享库中，由维护人员核对目标库、备份和旧写入程序兼容性后执行一次。数据库角色需要读取业务创建人和课程期次，读写路线主表，并可读取、插入和删除阶段与路线课程关联。
+## Redis 与异步任务
 
-- `GET /api/auth/learning/capabilities` 返回 `can_create_course`、`can_write_routes` 和 `can_write_tasks`，按当前身份和应用配置计算。
-- `POST /api/auth/learning/routes` 接收 `{name, description?, period, stages:[{level,courses:[{course_id}]}]}`，返回新草稿详情（201）。阶段等级使用初阶、中阶、高阶，服务端保留已有等级对应的阶段 ID。可保存空草稿。
-- `PUT /api/auth/learning/routes/{route_id}/draft` 使用同样结构并附加 `expected_updated_at`，值为上次详情中的 `updated_at` 原文。保存后返回更新后的详情。并发变更、期次变更和非草稿状态返回 409。
+**默认关闭。** 代码和客户端依赖已包含在仓库中。安装依赖不会部署 Redis 服务、创建任务表、启动 Worker 或切换 Web 按钮。原同步导出和通知接口继续保留。异步任务在 `app/tasks/`，课程章节任务在 `app/learning/task/`。
 
-课程必须适用于路线期次，同一路线内不得重复安排同一门课。新增课程或移到其他阶段时，课程状态须为 `active`。既有的非可用课程可留在原阶段、调整原阶段内的顺序或移除。前置课程字段只接受省略或空值。路线分发保留名单版本和原归属校验。对生成列结构，读取 `zg.account.route_id` 并更新来源 `zg.account.learning.route_id`。数据库角色须能读取学习字段并更新 `learning`，课程集合按共享库触发器规则维护。发布继续写入独立快照。
+~~~text
+客户端 → API 鉴权与接单 → PostgreSQL 任务及 outbox 记录
+投递进程 → Redis 队列 → RQ Worker → 业务结果、执行记录与产物
+客户端 → 本人任务状态、结果及下载接口
+~~~
 
-运行 `PYTHONPATH=. .venv/bin/python tests/shared_route_draft.py` 可用隔离 PostgreSQL 验证权限、排序、并发保存和事务回滚。
+| 方法与路径（相对 /api/auth/tasks） | 约定 |
+|---|---|
+| POST /certificate-export | 请求头 `Idempotency-Key`，请求体提供证书 ID 列表 |
+| POST /notification | 请求体包含 `message` 和已确认名单 `confirmed`，幂等键在 `message.idempotency_key` |
+| GET /{task_id}、GET /{task_id}/result | 查询本人任务及结果。创建时返回 202 仅表示已受理 |
+| GET /{task_id}/download | 核对当前权限和已登记的导出产物 |
+| POST /{task_id}/cancel、POST /{task_id}/retry | 受现有状态、任务归属及授权规则约束 |
 
-共享章节任务写入默认关闭。设置 `LEARNING_TASK_WRITE_ENABLED=true` 并重启 API 后，超级管理员可通过受信任的 Origin 新增、修改和删除任务。数据库角色需具备任务读写、章节锁定和任务引用检查所需权限，包括任务 `requirement` 的读取和写入、任务进度三列复合键的读取及待办引用核查。
+部署前阅读[运行模板](docs/admin_tasks.md)。[任务表增量](migrations/shared/admin_async_task.sql) 作用于独立授权的业务库，和本地认证 Alembic 分开执行。任务连接用 `ADMIN_TASK_DATABASE_URL`，导出目录用 `ADMIN_TASK_ARTIFACT_DIR`。API 与 Worker 按职责分别授予数据库权限。
 
-- `POST /api/auth/learning/courses/{course_id}/chapters/{chapter_id}/tasks` 使用客户端生成的 UUID 新增任务。`requirement` 可选 `required` 或 `optional`，省略时默认为 `required`。历史空值继续以 `null` 返回。
-- `PUT` 和 `DELETE` 在该路径后附加 `/{task_id}`，请求体需带上次读取返回的 `expected_revision`（值取任务的 `revision`）。编辑时省略 `requirement` 会保留原值，显式传入空值或非法值返回 422。过期版本、已被引用或无法安全核实引用的任务删除返回 409。
+| 能力 | 默认关闭的配置 |
+|---|---|
+| 队列与缓存连接 | `ADMIN_REDIS_QUEUE_ENABLED`、`ADMIN_REDIS_CACHE_ENABLED` |
+| 任务处理与接收新单 | `ADMIN_ASYNC_TASK_ENABLED`、`ADMIN_ASYNC_ADMISSION_ENABLED` |
+| 恢复、清理 | `ADMIN_TASK_RECOVERY_ENABLED`、`ADMIN_TASK_CLEANUP_ENABLED` |
+| 导出、通知 | `ADMIN_ASYNC_EXPORT_ENABLED`、`ADMIN_ASYNC_NOTIFICATION_ENABLED` |
+| 营期学校查询 | `ADMIN_SCHOOL_CACHE_ENABLED`，另需环境唯一的 `ADMIN_SCHOOL_CACHE_NAMESPACE` |
 
-## 本地回归测试
+队列和缓存使用分离的实例、端口及凭据。通知仍需原有写入许可和专用连接。投递维护入口见 [scripts/admin_tasks.py](scripts/admin_tasks.py)。操作前核对环境、队列及 Worker 心跳。停用时先关接单，再核对在途任务、业务回执和产物。结果不明的 `review` 任务须人工复核，禁止直接重发、清队列或删表。
 
-在 WSL 中运行以下命令，覆盖课程、章节任务、路线草稿、名单发布和大作业附件。每组测试使用独立的临时 PostgreSQL 集群。
+## 共享管理员的权限与密码
+
+以下为管理员账号功能增量。[接口文档 0.6](API_REFERENCE.md) 含早期任免表述，当前 shared 模式走独立账号接口。普通管理员与超级管理员均可生成普通账号、启停其他普通账号和本人改密。代重置他人密码与升降级限超级管理员。实际权限还需核对目标保护和对应业务授权。
+
+仅 shared 管理端开启。管理员身份变更使用 ADMIN_ROLE_CHANGE_ENABLED 和 ADMIN_ROLE_CHANGE_DATABASE_URL。管理员密码操作使用 ADMIN_PASSWORD_RESET_ENABLED 和 ADMIN_PASSWORD_RESET_DATABASE_URL。均须可信 Origin，默认关闭。原 PASSWORD_RESET_ENABLED 仅控制成员重置。
+- PATCH /api/auth/admin-accounts/{id}/role 由超级管理员提交 expected_role_version、expected_role、role。成功返回 role、role_version，版本冲突 409，禁止自改和修改待改密账号。
+- POST /api/auth/admin-accounts/{id}/password-reset 提交 expected_role_version。只允许超级管理员为其他在任普通管理员签发。版本来自详情，不复用旧版本。
+- 临时密码仅展示一次，有效 24 小时，累计输错 5 次失效。首次登录不签发业务会话，10 分钟内使用 change_token 和 new_password 调用 POST /api/auth/password-change，完成后重新登录。
+- POST /api/auth/me/password 仅针对登录者，以 current_password 和 new_password 校验本人改密，新密码长度 12 至 128。成功返回 204，原会话失效。管理 Web 在个人设置提供本人改密，按 `admin_password_change_self` 能力展示。
+
+
+### 账号创建与启停
+
+仅 shared 模式支持，两种在任管理员均可操作。须管理会话和可信 Origin。使用 ADMIN_ACCOUNT_CREATE_ENABLED、ADMIN_ACCOUNT_CREATE_DATABASE_URL 和 ADMIN_ACCOUNT_STATUS_ENABLED、ADMIN_ACCOUNT_STATUS_DATABASE_URL 两套默认关闭的权限。
+- POST /api/auth/admin-accounts 仅接受 name、account，去除首尾空格，1–128 个可打印字符。登录名按现有数据库唯一约束比较，含停用账号。201 返回 admin_account_id、role、role_version、temporary_password 和 expires_at。首次登录凭据只展示一次，不记录响应正文，按原临时密码流程改密。不得提交学员 ID、角色或指定密码。
+- PATCH /api/auth/admin-accounts/{id}/status 接受 status（active 或 disabled）和 expected_role_version（取自详情）。200 仅返回 status 和 role_version。禁止本人和超级管理员目标。启用不改变原密码、到期时间和尝试次数。
+- 401 登录无效，403 权限或来源受限，404 目标缺失，409 重复账号、状态或版本冲突，422 输入错误，503 写入未开启或事务不可用。旧任免接口仍限 local 模式。
+
+## 回归测试
+
+先完成 `uv sync --locked`。仓库包含数据库集成用例，执行完整单元测试也需 PostgreSQL 工具，请核对输出中的跳过项。
+
+仅在独立测试工作树和隔离环境运行。不要继承在用数据库或生产凭据。
+
+~~~bash
+uv run --locked python tests/check_api_contract.py
+uv run --locked python -m unittest discover -s tests -p 'test_*.py'
+uv run --locked python tests/run_regression.py --help
+uv run --locked python tests/run_regression.py
+~~~
+
+契约检查以默认应用配置核对 OpenAPI 和路由注册顺序。隔离回归使用临时 PostgreSQL，本地默认工具路径为 `/usr/lib/postgresql/18/bin`，可通过 `PG_BIN` 覆盖。CI 默认使用 PostgreSQL 16。可在命令末尾加场景名，例如 `password_reset`，或用 `--help` 查看全部可选场景。
+
+### 如何解释测试结果
+
+- 在非 root 的独立工作区运行数据库场景。完整回归中的部分脚本还会访问同级 `szumiee-service-api` 及其 Python 环境。只克隆管理 API 时先跑契约检查，用 `--help` 选择具备前提的场景，单列未运行项。
+- [GitHub Actions](.github/workflows/api-regression.yml) 使用原版回归入口。上次本地验收单元测试 57/57，原版数据库测试 28/33；单独适配的隔离对照为 33/33。对照夹具和运行器未包含在本仓库，不能据此推断新环境或 CI 全绿。
+- 原版五个差异分别是 `admin_appointments` 的角色及改密字段、`certification_commands` 和 `manual_awards` 的共享认证夹具、`password_reset` 的版本和审计口径、`course_confirmations` 的旧学员端读取口径。人工授级与徽章颁发是两条业务链。若出现新错误，应先按失败位置核实，不直接归为历史差异。
+- 异步任务专项脚本独立于上述 33 组。部分用例要求仅有回环网络的沙箱和独立 Redis 程序，见 [tasks_fixture.py](tests/tasks_fixture.py)。不要在日常运行环境绕过隔离检查。
+
+## Python 规范审计
+
+~~~bash
+uv run --locked python scripts/check_code_style.py --summary
+uv run --locked python scripts/check_code_style.py --check scripts/check_code_style.py
+~~~
+
+扫描 `app/`、`migrations/`、`scripts/`、`tests/` 中已跟踪或未被 Git 忽略的 `.py` 文件。默认打印路径、行号和改法。`--summary` 仅输出统计和最长文件，`--check` 有命中时退出 1。提供仓库相对文件路径可缩小范围。语法错误在普通扫描中也返回非零。
+
+## 提交前检查
+
+在各自仓库根目录核对当前工作树和实际暂存内容。尤其留意新增文件、已删除的旧路径、锁文件及迁移或测试夹具。两个仓库分别记录对应的提交版本，便于同伴复现联调组合。
 
 ```bash
-uv sync --locked
-.venv/bin/python tests/check_api_contract.py
-.venv/bin/python tests/run_regression.py
+git status --short --untracked-files=all
+git diff --stat
+git diff --cached --stat
+git diff --cached --check
 ```
 
-测试默认从 `/usr/lib/postgresql/18/bin` 读取 `initdb` 与 `pg_ctl`。若实际安装路径不同，请用 `PG_BIN` 指定。可在命令末尾追加 `course`、`task`、`route`、`distribution` 或 `assignment` 选择场景。
+- 应包含 `app/tasks/`、`scripts/admin_tasks.py`、迁移及回退脚本、同版契约快照、测试、`uv.lock` 和经过脱敏检查的 `.env.example`。保留包目录内的源码文件，即使其中没有 `__init__.py`。
+- 核对 [忽略规则](.gitignore) 与实际暂存内容。禁止上传 `.env`、`.venv/`、`.local/`、数据库转储、导出文件、任务产物、会话或日志。历史迁移资料和业务样例在公开前需确认共享范围。
 
-[GitHub Actions 工作流](.github/workflows/api-regression.yml) 在 push 和 PR 时运行契约检查与隔离库回归。契约检查核对默认配置下的 OpenAPI 和业务路径注册顺序，本地自定义了 `APP_TITLE` 时请使用项目默认标题执行检查。
+## 在原电脑运行 5175 联调版
 
-共享库读取和大作业写入发生数据库故障时，可用响应头 `X-Request-ID` 在服务端查找 `learning_database_unavailable` 日志。日志包含操作、路由名称、耗时、异常类型和可用的 SQLSTATE。
+<details>
+<summary>仅供原机维护人员查看，其他开发者无需执行</summary>
 
-可在 Linux 或 WSL 的仓库根目录运行 `.venv/bin/python scripts/measure_assignment_upload_memory.py`，测量模拟并发上传的 Python 内存和进程 RSS。测量使用数据库写入替身，生产容量还需结合真实数据库和临时磁盘使用情况评估。
+
+Windows 负责启动，应用和 PostgreSQL 在 WSL 2 的 Ubuntu 内运行。工作区为 `~/projects/卓工平台/`。本机已有环境请优先用这一节，不用重新安装、迁移或初始化账号。
+
+|组件|位置|访问关系|
+|---|---|---|
+|管理 Web|admin-frontend|浏览器 → 5175 → 8001|
+|管理 API|admin-backend|8001 → 55437 业务库与认证库|
+|现有学员端|szumiee-service-web、szumiee-service-api|5176 → 8002 → 55437 业务库|
+|本地联调实例|admin-integration-database|业务库 zhuogong_5175_integration，认证库 admin5175_integration_auth|
+
+在 **Windows PowerShell** 检查状态。脚本位于开发资料目录，依赖原机路径、已构建的前端、虚拟环境和专用本地配置。
+
+```powershell
+$control = 'E:\管理员后台开发\管理员后台前端开发\04_正式前端开发\完善\20_55437真实数据联调\02_运行维护\管理联调.ps1'
+& $control -Action status
+```
+
+1. 若显示 `55437 ready` 和四个服务端口，直接打开[管理员登录页](http://127.0.0.1:5175/login)。使用已授权的管理员账号，学员账号不能通用。
+2. 服务未启动时，先核实实例、端口和工作目录。确认后双击桌面「管理员后台 5175」，或执行 `& $control -Action start`。启动器会按需拉起两侧应用。配置校验失败时请先查明原因。
+3. 关闭浏览器不会停服。确认无人共用后才可执行 `& $control -Action stop`，该操作影响四个应用。
+
+不要在运行目录原地重装依赖或并行启动第二套进程。保留 5174 对照环境，不向 55435、55436、55437 或云端共享库试写。换机需另行交接工作树、配置和数据，仓库本身不含这套启动环境。
+
+</details>
+
+
+原机受管 API 的工作目录为 `admin-integration-database/runtime/admin`，通过 `--app-dir` 指向源码。直接从仓库启动会读取不同位置的配置。

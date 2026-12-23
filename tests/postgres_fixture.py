@@ -3,6 +3,7 @@
 提供认证迁移入口。导入时将项目根目录加入模块搜索路径，以支持独立运行场景脚本。
 """
 
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import subprocess
@@ -22,7 +23,9 @@ PORT = 5432
 sys.path.insert(0, str(ROOT))
 
 
-def run_isolated(scenario, *, learning_user="course_writer", task_write=False, route_write=False):
+def run_isolated(
+    scenario, *, learning_user="course_writer", task_write=False, route_write=False, include_outage=False
+):
     """启动临时 PostgreSQL 集群并调用回归场景。
 
     场景运行期间临时替换进程环境，完成后关闭数据库连接、停止集群并清理临时目录。
@@ -32,6 +35,7 @@ def run_isolated(scenario, *, learning_user="course_writer", task_write=False, r
         learning_user: 共享学习数据库连接使用的角色名。
         task_write: 是否启用任务写入。
         route_write: 是否启用路线写入。
+        include_outage: 另传一个只会停止和恢复本次临时实例的上下文管理器工厂。
 
     Raises:
         SystemExit: Python 启用了优化模式或缺少 PostgreSQL 工具。
@@ -60,20 +64,48 @@ def run_isolated(scenario, *, learning_user="course_writer", task_write=False, r
         subprocess.run([pg / "initdb", "-D", data, "-U", OWNER, "-A", "trust", "--encoding=UTF8"],
                        env=env, check=True, stdout=subprocess.DEVNULL)
         ctl = [pg / "pg_ctl", "-D", data]
-        try:
-            subprocess.run([*ctl, "-l", log, "-o", f"-h '' -p {PORT} -k {sock}", "-w", "start"],
-                           env=env, check=True, stdout=subprocess.DEVNULL)
-        except subprocess.CalledProcessError:
-            if log.exists():
-                print(log.read_text(errors="replace"), file=sys.stderr)
-            raise
+        running = False
+
+        def start():
+            nonlocal running
+            try:
+                subprocess.run(
+                    [*ctl, "-l", log, "-o", f"-h '' -p {PORT} -k {sock}", "-w", "start"],
+                    env=env,
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
+            except subprocess.CalledProcessError:
+                if log.exists():
+                    print(log.read_text(errors="replace"), file=sys.stderr)
+                raise
+            running = True
+
+        def stop():
+            nonlocal running
+            subprocess.run([*ctl, "-m", "fast", "-w", "stop"], env=env, check=True, stdout=subprocess.DEVNULL)
+            running = False
+
+        @contextmanager
+        def outage():
+            stop()
+            try:
+                yield
+            finally:
+                start()
+
+        start()
         try:
             with patch.dict(os.environ, env, clear=True), psycopg.connect(
                 host=sock, port=PORT, dbname="postgres", user=OWNER, autocommit=True
             ) as db:
-                scenario(db)
+                if include_outage:
+                    scenario(db, outage)
+                else:
+                    scenario(db)
         finally:
-            subprocess.run([*ctl, "-m", "fast", "-w", "stop"], env=env, check=True, stdout=subprocess.DEVNULL)
+            if running:
+                stop()
 
 
 def migrate_auth():

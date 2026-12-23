@@ -1,5 +1,6 @@
 -- 为共享学习路线增加学员身份绑定与发布快照，支持管理员分发和发布。
--- 以共享库对象所有者或已获授权的迁移角色运行。
+-- ALTER TABLE 需目标表所有者权限；由对象 owner 或可继承、切换至相应 owner 的迁移角色执行。
+-- 数据库或 schema owner 身份、GRANT ALL 本身均不足以修改他人表；另需建表和外键引用权限。
 BEGIN;
 SET LOCAL lock_timeout = '3s';
 

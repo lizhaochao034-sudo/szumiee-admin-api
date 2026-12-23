@@ -101,7 +101,7 @@ def run(db):
     ALTER TABLE zg.task ADD PRIMARY KEY (course_id, chapter_id, task_id),
         ADD UNIQUE (course_id, chapter_id, pos),
         ADD FOREIGN KEY (course_id, chapter_id) REFERENCES zg.chapter,
-        ADD CHECK (estimated_minutes > 0 AND estimated_minutes % 30 = 0);
+        ADD CHECK (estimated_minutes BETWEEN 0 AND 1440);
     CREATE TABLE zg.todo (task_id text);
     CREATE TABLE zg.task_progress (
         course_id text NOT NULL, chapter_id text NOT NULL, task_id text NOT NULL,
@@ -161,7 +161,9 @@ def run(db):
     call('POST', path, 401, create, None)
     call('POST', path, 403, create, 'admin')
     call('POST', path, 403, create, origin=b'https://wrong.test')
-    call('POST', path, 422, dict(create, estimated_minutes=15))
+    call('POST', path, 422, {key: value for key, value in create.items() if key != 'estimated_minutes'})
+    for invalid in (0, -1, 1441, '15', 1.5, True):
+        call('POST', path, 422, dict(create, estimated_minutes=invalid))
     for invalid in (None, 'recommended', False):
         call('POST', path, 422, dict(create, requirement=invalid))
     task = call('POST', path, 201, create)
@@ -169,16 +171,28 @@ def run(db):
     assert call('POST', path, 201, create) == task
     assert call('POST', path, 201, dict(create, requirement='required')) == task
     call('POST', path, 409, dict(create, requirement='optional'))
-    optional = call('POST', path, 201, dict(create, task_id=str(uuid4()), requirement='optional'))
-    assert optional['requirement'] == 'optional'
+    optional = call(
+        'POST',
+        path,
+        201,
+        dict(create, task_id=str(uuid4()), requirement='optional', estimated_minutes=15),
+    )
+    assert optional['requirement'] == 'optional' and optional['estimated_minutes'] == 15
     call('POST', path, 409, dict(create, name='不同'))
     target = path + '/' + task_id
-    update = dict(payload, expected_revision=task['revision'], name='更新')
+    update = dict(payload, expected_revision=task['revision'], name='更新', estimated_minutes=None)
     call('PUT', target.replace('/h/', '/other/'), 404, update)
+    call('PUT', target, 422, {key: value for key, value in update.items() if key != 'estimated_minutes'})
     for invalid in (None, 'recommended', False):
         call('PUT', target, 422, dict(update, requirement=invalid))
     changed = call('PUT', target, 200, dict(update, requirement='optional'))
     assert changed['no'] == task['no'] and changed['revision'] != task['revision']
+    assert changed['estimated_minutes'] == 0
+    stored_minutes = db.execute(
+        "SELECT estimated_minutes FROM zg.task WHERE course_id = 'c' AND chapter_id = 'h' AND task_id = %s",
+        (task_id,),
+    ).fetchone()[0]
+    assert stored_minutes == 0
     call('PUT', target, 409, update)
     call('DELETE', target, 409, dict(expected_revision=task['revision']))
     changed = call('PUT', target, 200, dict(update, expected_revision=changed['revision']))

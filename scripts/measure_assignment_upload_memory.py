@@ -1,7 +1,7 @@
 """在 Linux/WSL 中测量作业附件解析和逐文件写入的进程内并发内存开销。
 
 从仓库根目录运行 .venv/bin/python scripts/measure_assignment_upload_memory.py。
-如需对比旧实现，提前将 app/learning/assignments.py 复制到临时路径，
+如需对比旧实现，提前将 app/learning/assignment/router.py 复制到临时路径，
 在独立进程中添加 --legacy-source /path/to/copy.py 加载受信任的副本。
 脚本从命令行读取并发数与单文件大小，并将测量结果以 JSON 写入标准输出。
 
@@ -32,8 +32,8 @@ from starlette.requests import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.learning import assignments
-from app.learning.assignment_uploads import MAX_ATTACHMENTS, MAX_FILE_BYTES
+from app.learning.assignment import router as assignments
+from app.learning.assignment.uploads import MAX_ATTACHMENTS, MAX_FILE_BYTES
 
 MIB = 1024 * 1024
 CHUNK = b'x' * (64 * 1024)

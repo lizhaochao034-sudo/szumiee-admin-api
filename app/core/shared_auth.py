@@ -1,16 +1,14 @@
 """从共享库读取账号，在本端认证库保存和撤销会话。"""
 
 import hmac
-from functools import lru_cache
 from uuid import UUID
 
 from sqlalchemy import text
 from sqlalchemy.engine import Engine, RowMapping
 
-from app.core.database import database_engine
+from app.core.database import pooled_engine
 
 
-@lru_cache(maxsize=1)
 def shared_auth_engine(url: str) -> Engine:
     """复用独立的共享库连接池。
 
@@ -20,7 +18,7 @@ def shared_auth_engine(url: str) -> Engine:
     Returns:
         本进程可复用的 SQLAlchemy 引擎。
     """
-    return database_engine(url)
+    return pooled_engine(url)
 
 
 def find_shared_account(url: str, *, account: str | None = None, account_id: str | None = None) -> RowMapping | None:
@@ -39,8 +37,8 @@ def find_shared_account(url: str, *, account: str | None = None, account_id: str
         connection.execute(text("SET TRANSACTION READ ONLY"))
         connection.execute(text("SET LOCAL statement_timeout = '5s'"))
         return connection.execute(text(f"""
-            SELECT admin_account_id, name, role, password_hash
-            FROM zg.admin_account WHERE {predicate} = :value
+            SELECT admin_account_id, name, role, password_hash, role_version, must_change_password
+            FROM zg.admin_account WHERE {predicate} = :value AND disabled_at IS NULL
         """), {"value": value}).mappings().one_or_none()
 
 
@@ -57,7 +55,7 @@ def credential_tag(secret: str, password_hash: str) -> bytes:
     return hmac.digest(secret.encode(), b"szumiee-shared-auth:" + password_hash.encode(), "sha256")
 
 
-def save_shared_session(engine: Engine, account_id: str, session_id: UUID, tag: bytes) -> None:
+def save_shared_session(engine: Engine, account_id: str, session_id: UUID, tag: bytes, version: int) -> None:
     """原子替换该管理员此前的会话。
 
     Args:
@@ -65,20 +63,22 @@ def save_shared_session(engine: Engine, account_id: str, session_id: UUID, tag: 
         account_id: 共享管理员账号 ID。
         session_id: 本次登录对应的会话 ID。
         tag: 与当前账号凭证绑定的标签。
+        version: 登录时的权限版本。
 
     Returns:
         返回 None，写事务在函数内提交。
     """
     with engine.begin() as connection:
         connection.execute(text("""
-            INSERT INTO admin_auth.shared_admin_session (admin_account_id, session_id, credential_tag)
-            VALUES (:id, :session, :tag)
+            INSERT INTO admin_auth.shared_admin_session (admin_account_id, session_id, credential_tag, role_version)
+            VALUES (:id, :session, :tag, :version)
             ON CONFLICT (admin_account_id) DO UPDATE SET
-                session_id = EXCLUDED.session_id, credential_tag = EXCLUDED.credential_tag
-        """), {"id": account_id, "session": session_id, "tag": tag})
+                session_id = EXCLUDED.session_id, credential_tag = EXCLUDED.credential_tag,
+                role_version = EXCLUDED.role_version
+        """), {"id": account_id, "session": session_id, "tag": tag, "version": version})
 
 
-def shared_session_tag(engine: Engine, account_id: str, session_id: UUID) -> bytes | None:
+def shared_session_tag(engine: Engine, account_id: str, session_id: UUID) -> tuple[bytes, int] | None:
     """查找对应当前有效会话的口令标签。
 
     Args:
@@ -90,10 +90,11 @@ def shared_session_tag(engine: Engine, account_id: str, session_id: UUID) -> byt
         匹配会话的标签，查无会话时返回 None。
     """
     with engine.connect() as connection:
-        return connection.scalar(text("""
-            SELECT credential_tag FROM admin_auth.shared_admin_session
+        row = connection.execute(text("""
+            SELECT credential_tag, role_version FROM admin_auth.shared_admin_session
             WHERE admin_account_id = :id AND session_id = :session
-        """), {"id": account_id, "session": session_id})
+        """), {"id": account_id, "session": session_id}).one_or_none()
+        return (row[0], row[1]) if row else None
 
 
 def revoke_shared_session(engine: Engine, account_id: str, session_id: UUID) -> None:

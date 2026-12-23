@@ -90,6 +90,7 @@ def run(db):
             os.environ["LEARNING_ROUTE_WRITE_ENABLED"] = str(enabled).lower()
         os.environ["LEARNING_COURSE_CREATOR_MAP"] = json.dumps({ids["writer"]: creator, ids["reader"]: "mapped"})
         course_write_settings.cache_clear()
+        app.state.settings = type(app.state.settings)()
 
     def login(account):
         """用测试密码为账号 account 发起登录请求并返回响应 Cookie 的首段字节。"""
@@ -99,24 +100,28 @@ def run(db):
 
     writer, reader, unmapped = map(login, ("writer", "reader", "unmapped"))
 
-    def capabilities(cookie, course, route):
-        """以 cookie 身份查询并断言课程创建标志为 course、路线写入标志为 route，任务写入关闭。"""
+    def capabilities(cookie, route):
+        """核对路线映射有效性，未开放版本写入时独立课程入口也应关闭。"""
         assert request(app, "GET", CAPABILITIES, 200, cookie=cookie)[0] == {
-            "can_create_course": course, "can_write_routes": route, "can_write_tasks": False,
+            "can_create_course": False,
+            "can_write_course_versions": False,
+            "can_write_routes": route,
+            "can_write_tasks": False,
         }
 
     body = {"name": " 演示路线 ", "description": " 描述 ", "period": PERIOD,
             "stages": [stage("高阶", "c"), stage("初阶", "b", "a"), stage("中阶")]}
     configure()
     request(app, "GET", CAPABILITIES, 401)
-    capabilities(writer, True, False)
+    capabilities(writer, False)
     request(app, "POST", ROUTES, 403, body=body, cookie=writer)
     configure(True, "nonexistent")
+    capabilities(writer, False)
     request(app, "POST", ROUTES, 503, body=body, cookie=writer)
     configure(True)
-    capabilities(writer, True, True)
-    capabilities(reader, False, False)
-    capabilities(unmapped, False, False)
+    capabilities(writer, True)
+    capabilities(reader, False)
+    capabilities(unmapped, False)
     request(app, "POST", ROUTES, 401, body=body)
     request(app, "POST", ROUTES, 403, body=body, cookie=reader)
     request(app, "POST", ROUTES, 403, body=body, cookie=unmapped)
@@ -191,7 +196,7 @@ def run(db):
     empty, _ = request(app, "POST", ROUTES, 201, body={"name": "空草稿", "period": PERIOD}, cookie=writer)
     assert empty["stages"] == [] and empty["course_count"] == 0
     configure(False)
-    capabilities(writer, True, False)
+    capabilities(writer, False)
     request(app, "PUT", draft, 403, body=final_update, cookie=writer)
     request(app, "GET", COURSES, 200, cookie=reader)
     configure(True)

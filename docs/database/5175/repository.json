@@ -1,0 +1,296 @@
+[
+  {
+    "file": "migrations/env.py",
+    "sha256": "39d80c7b598819bd468068e34a570071b3f150670a148fe7c7da5a09920670ef",
+    "target": "admin_auth",
+    "kind": "迁移环境"
+  },
+  {
+    "file": "migrations/shared/admin_assignment_receipts.sql",
+    "sha256": "86f4e921102e43a3109d282086531ac3abad021f68cd948ba456897ba3171ed2",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_assistant_appointments.sql",
+    "sha256": "402e0cab5def4394b31d0a127806fa10b420d14e192c3cba26cd0dfc1ee2349c",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_assistant_revocations.sql",
+    "sha256": "b7825f498dc97098c1086b485fdf30c2b0c7e4ae998a51438982adf686b2c90a",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_assistant_scopes.sql",
+    "sha256": "3f3bdc0c774a979699d2943e8b9f80476b8a6bd8b4a13e089e5f1be6a49ee6ad",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_association_membership.sql",
+    "sha256": "8a682d8d4ae731d7dda4f13e79c2883c1f9e4423740b1932599cc65f38ba6fb1",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_badge_icons.sql",
+    "sha256": "6bff109541c28b5e2c830a74d15dc258d7d7e1e291de51c13430994a0366b85a",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_badges.sql",
+    "sha256": "7c990d8f0e354bf4698835fdee30c53fd49c372bd6971b4fe07d2008ef1cb377",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_camp_groups.sql",
+    "sha256": "e50430088a60db0f90b51db9f24fb4e8e9a1ef89fa344fcbebe7f59f3d82f92f",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_certification_audit.sql",
+    "sha256": "4096b74b1935d524279e2be21b6af414cf40eb5d50b408c8be6001c8615d0c3e",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_certification_course_evidence.sql",
+    "sha256": "4c7e72d4f39b2cb2f28d5ef0cc3ec3076a4627bb462d2472a294602f123a0bb8",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_certification_materials.sql",
+    "sha256": "fab290973aec9d6a2e1eceecceefdd0f7818600074a34bc9bae9dc05c1cd7c2f",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_certification_resubmission_view.sql",
+    "sha256": "91b552e2313efe7fcd744a568bbe6b72c0735b015009788130a98fc70907b60d",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_certification_resubmissions.sql",
+    "sha256": "e338040fcefac0ae251281749675a27326398ef81de3495f5aa494ae05d70a11",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_chapter_description.sql",
+    "sha256": "61a3a60b084e20abbe9071b0c5034d9a2f474c04dbde8eadf52d4d1fa35da00c",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_chapter_library_material.sql",
+    "sha256": "6f150c2f639c44bc38fd34e7231642a070d10c963696fb7bc01c1bf5bc9b4886",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_chapter_reference_links.sql",
+    "sha256": "352309a60be167f5f905bb698713adf499f3f653fae18e95b63e8420681b297f",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_course_availability.sql",
+    "sha256": "862f29058fc47bb008d74c9561f2a8cab83078fd4411b899fb57b002a3f02875",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_course_confirmations.sql",
+    "sha256": "9a14292391fb4b58438ace670292da2836c84b16a8449e9bbfdcfba4652392ae",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_course_library_material.sql",
+    "sha256": "b63cb7eef343e1e96a526a0eb593631392bff8993861b1982f665373aa15ffb2",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_course_material_notes.sql",
+    "sha256": "fead44b74450388e1b5a56ad20e3fbc54ac0e7e2e2b6a20ad54e436457187aaa",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_course_versions.sql",
+    "sha256": "87d4c600542c40bba8ac303ed8aefaf79e78e573e8878af72ba5a2c3c48b043a",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_enrollment_version.sql",
+    "sha256": "e4391383c11611df4ea55066f7c3b42e0952d701d0ee10064ab71ac9ae20e75a",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_library.sql",
+    "sha256": "da7d9de2932b2e2a9fd0056fcd785fc962ab07a2d6cd35d4d493b5aad91dfc1d",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_library_folders.sql",
+    "sha256": "c50e9003b950c1b83aaa60d3a8c709e82d6b7d383276b1e8cca4576df77d9000",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_manual_certification_award_batches.sql",
+    "sha256": "8fbe130e751e86ad2ff6fbe7a2a5c4d848d1b33b4335da581be887b234576c3c",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_manual_certification_awards.sql",
+    "sha256": "c78ff8d1393dcf78d4abce68f12240fc1f8485e236b63a01829731169f1770fc",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_notifications.sql",
+    "sha256": "b145ff94468a7f07037c0fcb16731a48b9442ba3a24bb03e101dcdfe1665a08e",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_route_course_version.sql",
+    "sha256": "af5e7963a774d42069cd11a14a427cd740fde540433e4e032d292ddbd8892c99",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/admin_route_workflow.sql",
+    "sha256": "944764593f11a19d9308ee66596a81f60c920d0b0e23f1bdc71b2182a0502a5a",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/assignment_files.sql",
+    "sha256": "81fb16a673e9853bb6d43b040b42ce3b0d7e67c72911898e0a284c42974348b1",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/course_admin_actor.sql",
+    "sha256": "2ec8d16a4087c6843e672657088859d25a7fa97180224a428718df72919f33ac",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/course_admin_actor_rollback.sql",
+    "sha256": "92d8f7411e31334a6ee9e3c43bfc76eea7a9f7a664f35dfe9a5e1cb3c6fc2677",
+    "target": "shared / zg",
+    "kind": "回退"
+  },
+  {
+    "file": "migrations/shared/member_account_imports.sql",
+    "sha256": "35d73e05d49e5ab47c83bb0efafa703b6d39aa704adbb5ce7ac64f471653d865",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/member_account_username_unique.sql",
+    "sha256": "d433a19e417c100924947bdf63b4b84fda76c8651e19d0f2f3a5148a016d58e4",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/member_import_camp.sql",
+    "sha256": "00bd24f769dc8543011c4861432018a484583d229d856226f735b688aae00342",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/password_reset.sql",
+    "sha256": "455d92fc397b393109205520d78105fb2298eda8e82070e70eb34e1ff1be8471",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/route_distribution.sql",
+    "sha256": "4148d8c43c6892125d1a4a3453cc8748dc0f010f1e80a6182b8095d9ff434a31",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/route_distribution_preflight.sql",
+    "sha256": "c9e378553af93c714611a06da9d76b933fd5042c655882d24f68bec9cf070594",
+    "target": "shared / zg",
+    "kind": "预检"
+  },
+  {
+    "file": "migrations/shared/route_distribution_rollback.sql",
+    "sha256": "20fe66ca40dda2ce441843ec8a92176d079bc848960fb30281f1b3aacdc5de2e",
+    "target": "shared / zg",
+    "kind": "回退"
+  },
+  {
+    "file": "migrations/shared/route_stage_swap.sql",
+    "sha256": "e6659f4f619705e56cffb0a09160f1d0d0d5a35a023216b29761c2877e0fa7c6",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/route_stage_swap_rollback.sql",
+    "sha256": "4d814366c5904b5c411f51899987d64863825ff5d7c3c015a61f7ea3a7857327",
+    "target": "shared / zg",
+    "kind": "回退"
+  },
+  {
+    "file": "migrations/shared/route_stages.sql",
+    "sha256": "723ce906b134245984e55ccda3ababf802ba994e4211b2482daf8e8025d9e7b6",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/seating_draft.sql",
+    "sha256": "84d2e6d4f0dd93f296a9d8d22efc858c2d5291ca4bde478a952c75a12e156b73",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/shared/service_certification_material_view.sql",
+    "sha256": "1d0b43ad04831e2708d1d1c614fdae6e7f56d3466553046cef06f1b2feeeab51",
+    "target": "shared / zg",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/versions/0001_admin_account.py",
+    "sha256": "6ed09574b05fe01f6c766033074cd1568e46371018c0f7ab89bece9a649bffbe",
+    "target": "admin_auth",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/versions/0002_shared_admin_session.py",
+    "sha256": "3f6b9dcaebefa3f96b29c72992718d022e3615cc3ff825e8397ffe177bc5b7e7",
+    "target": "admin_auth",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/versions/0003_admin_profile.py",
+    "sha256": "4a7b363990bec399398bf3fee875d6325eadb6d38cf7073fb4be5bd81a03ef2e",
+    "target": "admin_auth",
+    "kind": "变更或授权"
+  },
+  {
+    "file": "migrations/versions/0004_admin_appointments.py",
+    "sha256": "58a69e0492aece4ea370a3d09a1138f665a6aeef10f3a0fd5d95d05636cc303b",
+    "target": "admin_auth",
+    "kind": "变更或授权"
+  }
+]

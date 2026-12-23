@@ -1,8 +1,7 @@
-"""共享学习数据库连接与只读事务。"""
+"""共享学习数据库连接、只读事务和固定写入初始化。"""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from functools import lru_cache
 from time import monotonic
 
 from fastapi import HTTPException, Request
@@ -11,12 +10,22 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.auth.schemas import Identity
-from app.core.database import ROLES, database_engine
+from app.core.database import ROLES, initializeReadSnapshot, pooled_engine
 from app.learning.diagnostics import database_unavailable
 
 
-# 每个进程复用最近一次配置对应的连接池。
-learning_engine = lru_cache(maxsize=1)(database_engine)
+# 按进程和连接地址复用池，读写角色分别管理。
+learning_engine = pooled_engine
+
+
+def initializeRouteCourseWrite(connection: Connection) -> None:
+    """在已有事务首条业务 SQL 和取锁前设为读已提交、读写、锁 3 秒和语句 5 秒。
+
+    仅用于路线草稿、分发及课程版本事务；调用者继续负责连接角色、锁与提交。
+    """
+    connection.execute(text("SET TRANSACTION ISOLATION LEVEL READ COMMITTED, READ WRITE"))
+    connection.execute(text("SET LOCAL lock_timeout = '3s'"))
+    connection.execute(text("SET LOCAL statement_timeout = '5s'"))
 
 
 @contextmanager
@@ -41,8 +50,7 @@ def learning_connection(request: Request, admin: Identity) -> Iterator[Connectio
         raise database_unavailable(request, "learning.read", started, "共享学习数据库尚未配置")
     try:
         with learning_engine(url.get_secret_value()).begin() as connection:
-            connection.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
-            connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+            initializeReadSnapshot(connection)
             yield connection
     except (ValueError, SQLAlchemyError) as error:
         raise database_unavailable(request, "learning.read", started, "共享学习数据暂不可用", error) from None
