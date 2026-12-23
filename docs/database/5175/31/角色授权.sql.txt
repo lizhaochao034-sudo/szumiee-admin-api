@@ -1,0 +1,18 @@
+-- 本轮 55437 专用增量，先由 install31 核对并创建专用角色。
+GRANT USAGE ON SCHEMA zg TO zg5175_task_write, zg5175_library_write;
+GRANT SELECT, INSERT, UPDATE(name,description,estimated_minutes,counts_toward_progress,requirement), DELETE
+  ON zg.task TO zg5175_task_write;
+GRANT SELECT(course_id,chapter_id), UPDATE(pos) ON zg.chapter TO zg5175_task_write;
+GRANT SELECT(task_id) ON zg.todo TO zg5175_task_write;
+GRANT SELECT(course_id,chapter_id,task_id) ON zg.task_progress TO zg5175_task_write;
+GRANT EXECUTE ON FUNCTION zg.zg5175_lock_course_todo() TO zg5175_task_write;
+GRANT SELECT(course_id,status,snapshot) ON zg.admin_course_version TO zg5175_task_write;
+GRANT SELECT, INSERT, UPDATE(parent_id,name,version,archived_at) ON zg.admin_library_folder TO zg5175_library_write;
+GRANT SELECT, INSERT, UPDATE(title,category,description,folder_id,version,content_version,updated_at,archived_at)
+  ON zg.admin_library_file TO zg5175_library_write;
+GRANT SELECT, INSERT ON zg.admin_library_file_version TO zg5175_library_write;
+GRANT SELECT, INSERT, DELETE ON zg.admin_library_file_reference TO zg5175_library_write;
+GRANT SELECT(library_file_id) ON zg.course_material TO zg5175_library_write;
+GRANT SELECT(library_file_id) ON zg.admin_chapter_library_material TO zg5175_library_write;
+GRANT SELECT(snapshot) ON zg.admin_course_version TO zg5175_library_write;
+GRANT SELECT(file_id) ON zg.admin_badge_icon TO zg5175_library_write;

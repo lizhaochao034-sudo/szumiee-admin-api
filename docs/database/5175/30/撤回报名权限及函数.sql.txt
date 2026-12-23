@@ -1,0 +1,28 @@
+-- 仅撤销本次报名扩展和只读列权限。不会删除报名、课程、任务或其他业务记录。
+-- 部署时应先停用 5176/8002，配套恢复原版本，再启动并复核。
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+DO $env$
+BEGIN
+  IF current_database() <> 'zhuogong_5175_integration' OR current_setting('port') <> '55437'
+     OR current_setting('cluster_name') <> 'zg5175_integration' OR inet_server_addr() IS NOT NULL THEN
+    RAISE EXCEPTION 'Local 55437 only';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc WHERE oid='zg.zg5175_begin_versioned_course(uuid,text,uuid,text,text)'::regprocedure
+    AND proowner='zg5175_local_enroll'::regrole
+  ) THEN RAISE EXCEPTION 'Unexpected owner'; END IF;
+END $env$;
+DROP FUNCTION zg.zg5175_begin_versioned_course(uuid,text,uuid,text,text) RESTRICT;
+REVOKE SELECT(course_id,version_id,status,snapshot) ON zg.admin_course_version FROM admin5175_student_access,zg5175_local_enroll;
+REVOKE SELECT(admin_availability_disabled) ON zg.course FROM admin5175_student_access;
+REVOKE SELECT(account_id,course_id,admin_course_version_id,completed),
+       INSERT(account_id,course_id,admin_course_version_id,started_at,completed) ON zg.enrollment_data FROM zg5175_local_enroll;
+REVOKE SELECT(course_id,status,admin_availability_disabled), UPDATE(course_id) ON zg.course FROM zg5175_local_enroll;
+REVOKE SELECT(route_id,snapshot),UPDATE(route_id) ON zg.learning_route_release FROM zg5175_local_enroll;
+REVOKE SELECT(account_id,kind,ended_at) ON zg.account_term FROM zg5175_local_enroll;
+REVOKE SELECT(account_id,roles,route_id),UPDATE(account_id) ON zg.account FROM zg5175_local_enroll;
+REVOKE SELECT(service_account_id,student_id) ON zg.learning_student_identity FROM zg5175_local_enroll;
+REVOKE USAGE ON SCHEMA zg FROM zg5175_local_enroll;
+DROP ROLE zg5175_local_enroll;
+COMMIT;

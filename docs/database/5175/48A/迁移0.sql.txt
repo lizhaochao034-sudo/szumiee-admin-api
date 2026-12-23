@@ -1,0 +1,52 @@
+-- 仅适用 55437 管理员账号库。由迁移工具在受检事务内执行。
+ALTER TABLE zg.admin_account
+ ALTER COLUMN role SET DEFAULT 'admin',
+ ADD COLUMN created_at timestamptz,
+ ADD COLUMN created_by text,
+ ADD COLUMN disabled_at timestamptz,
+ ADD COLUMN disabled_by text,
+ ADD COLUMN role_version bigint NOT NULL DEFAULT 1 CHECK (role_version > 0),
+ ADD COLUMN role_changed_at timestamptz,
+ ADD COLUMN role_changed_by text,
+ ADD COLUMN must_change_password boolean NOT NULL DEFAULT false;
+ALTER TABLE zg.admin_account ALTER COLUMN created_at SET DEFAULT clock_timestamp();
+GRANT SELECT(disabled_at, role_version, must_change_password) ON zg.admin_account TO zg5175_auth_read;
+CREATE TABLE zg.admin_account_audit (
+ audit_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ actor_id text NOT NULL, target_id text NOT NULL, action text NOT NULL,
+ previous_role text, new_role text, previous_disabled boolean, current_disabled boolean,
+ request_id text NOT NULL, outcome text NOT NULL CHECK (outcome IN ('success','denied','failure')),
+ UNIQUE(request_id,target_id,action)
+);
+ALTER TABLE zg.admin_account_audit OWNER TO admin5175_schema_owner;
+REVOKE ALL ON zg.admin_account_audit FROM PUBLIC,admin5175_dbeaver;
+CREATE ROLE zg5175_accounts_create NOLOGIN;
+CREATE ROLE zg5175_accounts_status NOLOGIN;
+CREATE ROLE zg5175_accounts_role NOLOGIN;
+CREATE ROLE zg5175_accounts_reset NOLOGIN;
+GRANT USAGE ON SCHEMA zg TO zg5175_accounts_create,zg5175_accounts_status,zg5175_accounts_role,zg5175_accounts_reset;
+GRANT SELECT(admin_account_id,account,role,disabled_at,role_version,must_change_password)
+ ON zg.admin_account TO zg5175_accounts_create,zg5175_accounts_status,zg5175_accounts_role,zg5175_accounts_reset;
+GRANT INSERT(admin_account_id,name,account,password_hash,created_by,must_change_password,password_reset_expires_at)
+ ON zg.admin_account TO zg5175_accounts_create;
+GRANT UPDATE(disabled_at,disabled_by) ON zg.admin_account TO zg5175_accounts_status;
+GRANT UPDATE(role,role_changed_by) ON zg.admin_account TO zg5175_accounts_role;
+GRANT UPDATE(password_hash,password_reset_expires_at,password_reset_attempts,must_change_password)
+ ON zg.admin_account TO zg5175_accounts_reset;
+GRANT INSERT ON zg.admin_account_audit TO zg5175_accounts_create,zg5175_accounts_status,zg5175_accounts_role,zg5175_accounts_reset;
+CREATE FUNCTION zg.admin_account_version_guard() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog AS $$
+BEGIN
+ IF NEW.role IS DISTINCT FROM OLD.role THEN NEW.role_changed_at := clock_timestamp(); END IF;
+ IF NEW.role IS DISTINCT FROM OLD.role OR NEW.disabled_at IS DISTINCT FROM OLD.disabled_at
+ OR NEW.password_hash IS DISTINCT FROM OLD.password_hash OR NEW.must_change_password IS DISTINCT FROM OLD.must_change_password THEN
+   NEW.role_version := OLD.role_version + 1;
+ ELSIF NEW.role_version < OLD.role_version THEN
+   RAISE EXCEPTION 'account version cannot decrease';
+ END IF;
+ RETURN NEW;
+END $$;
+ALTER FUNCTION zg.admin_account_version_guard() OWNER TO admin5175_schema_owner;
+CREATE TRIGGER admin_account_version BEFORE UPDATE ON zg.admin_account
+ FOR EACH ROW EXECUTE FUNCTION zg.admin_account_version_guard();

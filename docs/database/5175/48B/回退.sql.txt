@@ -1,0 +1,3 @@
+REVOKE CONNECT ON DATABASE zhuogong_5175_integration FROM zg5175_accounts_role_app, zg5175_accounts_reset_app;
+REVOKE SELECT(password_hash, password_reset_attempts, password_reset_expires_at) ON zg.admin_account FROM zg5175_accounts_reset;
+DROP ROLE zg5175_accounts_role_app, zg5175_accounts_reset_app;

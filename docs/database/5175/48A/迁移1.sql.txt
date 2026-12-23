@@ -1,0 +1,3 @@
+-- 既有会话对应迁移时的原始账号版本 1。后续登录显式记录版本。
+ALTER TABLE admin_auth.shared_admin_session ADD COLUMN role_version bigint NOT NULL DEFAULT 1 CHECK(role_version > 0);
+GRANT UPDATE(role_version) ON admin_auth.shared_admin_session TO admin5175_session;

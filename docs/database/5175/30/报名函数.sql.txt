@@ -1,0 +1,68 @@
+-- 只在本轮独立 55437 上由 db30.write_db 的事务执行。
+DO $env$
+BEGIN
+    IF current_database() <> 'zhuogong_5175_integration' OR current_setting('port') <> '55437'
+       OR current_setting('cluster_name') <> 'zg5175_integration' OR inet_server_addr() IS NOT NULL THEN
+        RAISE EXCEPTION 'Local 55437 only';
+    END IF;
+END $env$;
+CREATE ROLE zg5175_local_enroll NOLOGIN NOINHERIT;
+GRANT USAGE ON SCHEMA zg TO zg5175_local_enroll;
+GRANT SELECT(service_account_id,student_id) ON zg.learning_student_identity TO zg5175_local_enroll;
+GRANT SELECT(account_id,roles,route_id),UPDATE(account_id) ON zg.account TO zg5175_local_enroll;
+GRANT SELECT(account_id,kind,ended_at) ON zg.account_term TO zg5175_local_enroll;
+GRANT SELECT(route_id,snapshot),UPDATE(route_id) ON zg.learning_route_release TO zg5175_local_enroll;
+GRANT SELECT(course_id,status,admin_availability_disabled),UPDATE(course_id) ON zg.course TO zg5175_local_enroll;
+GRANT SELECT(course_id,version_id,status,snapshot) ON zg.admin_course_version TO zg5175_local_enroll,admin5175_student_access;
+GRANT SELECT(admin_availability_disabled) ON zg.course TO admin5175_student_access;
+GRANT SELECT(account_id,course_id,admin_course_version_id,completed),
+      INSERT(account_id,course_id,admin_course_version_id,started_at,completed)
+    ON zg.enrollment_data TO zg5175_local_enroll;
+CREATE FUNCTION zg.zg5175_begin_versioned_course(p_service uuid,p_course text,p_version uuid,p_chapter text,p_task text)
+RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER STRICT
+SET search_path = pg_catalog, zg, pg_temp AS $body$
+DECLARE
+    sid text;
+    rid text;
+    release_body jsonb;
+    content jsonb;
+BEGIN
+    SELECT a.account_id, a.route_id INTO sid,rid
+      FROM zg.learning_student_identity i JOIN zg.account a ON a.account_id=i.student_id
+     WHERE i.service_account_id=p_service AND a.roles[1]='student'
+       AND EXISTS(SELECT 1 FROM zg.account_term at1 WHERE at1.account_id=a.account_id
+                   AND at1.kind='student' AND at1.ended_at IS NULL)
+       FOR NO KEY UPDATE OF a;
+    IF sid IS NULL OR rid IS NULL THEN RETURN NULL; END IF;
+    SELECT snapshot INTO release_body FROM zg.learning_route_release WHERE route_id=rid FOR SHARE;
+    IF NOT FOUND OR NOT EXISTS (
+        SELECT 1 FROM jsonb_array_elements(release_body->'stages') s
+        CROSS JOIN LATERAL jsonb_array_elements(s->'courses') c
+        WHERE c->>'course_id'=p_course AND c->>'course_version_id'=p_version::text
+    ) THEN RETURN NULL; END IF;
+    SELECT v.snapshot INTO content
+      FROM zg.admin_course_version v JOIN zg.course c USING(course_id)
+     WHERE v.course_id=p_course AND v.version_id=p_version AND v.status='published'
+       AND c.status NOT IN ('archived','disabled','draft') AND NOT COALESCE(c.admin_availability_disabled,false)
+       FOR SHARE OF c;
+    -- 新学员尚无任务记录。只有不需要前置必修任务的章节能作为起点。
+    IF NOT FOUND OR NOT EXISTS (
+        SELECT 1 FROM jsonb_array_elements(content->'chapters') WITH ORDINALITY ch(value,pos)
+         WHERE ch.value->>'chapter_id'=p_chapter
+           AND EXISTS (SELECT 1 FROM jsonb_array_elements(ch.value->'tasks') t WHERE t->>'task_id'=p_task)
+           AND NOT EXISTS (
+               SELECT 1 FROM jsonb_array_elements(content->'chapters') WITH ORDINALITY prior(value,pos)
+               CROSS JOIN LATERAL jsonb_array_elements(prior.value->'tasks') old_task
+               WHERE prior.pos < ch.pos AND (old_task->>'requirement') IS DISTINCT FROM 'optional'
+           )
+    ) THEN RETURN NULL; END IF;
+    INSERT INTO zg.enrollment_data(account_id,course_id,admin_course_version_id,started_at,completed)
+        VALUES(sid,p_course,p_version,clock_timestamp(),false)
+        ON CONFLICT (account_id,course_id) DO NOTHING;
+    RETURN (SELECT e.account_id FROM zg.enrollment_data e WHERE e.account_id=sid
+             AND e.course_id=p_course AND e.admin_course_version_id=p_version AND NOT e.completed);
+END $body$;
+REVOKE ALL ON FUNCTION zg.zg5175_begin_versioned_course(uuid,text,uuid,text,text) FROM PUBLIC;
+ALTER FUNCTION zg.zg5175_begin_versioned_course(uuid,text,uuid,text,text) OWNER TO zg5175_local_enroll;
+GRANT EXECUTE ON FUNCTION zg.zg5175_begin_versioned_course(uuid,text,uuid,text,text) TO admin5175_student_access;

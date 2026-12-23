@@ -1,0 +1,2 @@
+GRANT CONNECT ON DATABASE zhuogong_5175_integration TO zg5175_accounts_create_app, zg5175_accounts_status_app;
+GRANT SELECT(password_reset_expires_at) ON zg.admin_account TO zg5175_accounts_create;

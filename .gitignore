@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Logs
 logs
 *.log
@@ -35,3 +36,15 @@ playwright-report/
 .next/
 *.tsbuildinfo
 next-env.d.ts
+=======
+.venv/
+.local/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+output/
+>>>>>>> 3d31cbd1b2bda70336a25a5061ddb8332d488533
