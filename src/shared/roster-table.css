@@ -1,0 +1,544 @@
+.roster-table :is(.ant-table-thead, .ant-table-tbody) > tr > :is(th, td),
+table.roster-table :is(th, td) {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.roster-table .ant-table-column-title {
+    text-align: center;
+}
+
+.roster-table :is(.people-identity, .tutor-identity, .department-member-identity, .roster-identity) {
+    justify-content: center;
+}
+
+.roster-table :is(.member-role-tags, .identityTags, .roster-tags) {
+    justify-content: center;
+}
+
+.roster-table :is(.member-row-actions, .department-row-actions) {
+    justify-items: center;
+    align-items: center;
+}
+
+.roster-table :is(.tutor-row-actions, .admin-directory-actions) {
+    justify-content: center;
+}
+
+.roster-table .admin-directory-password {
+    justify-content: center;
+}
+.roster-table .admin-directory-password > span {
+    text-align: center;
+}
+
+.roster-table a:not(.ant-btn),
+.roster-table .ant-btn-link:not(.ant-btn-dangerous),
+.roster-table .department-row-link:not(.department-remove) {
+    color: #6842a1;
+}
+
+.roster-table .ant-btn-link.ant-btn-dangerous,
+.roster-table .department-row-link.department-remove {
+    color: #b4242d;
+}
+
+.roster-table :is(.rowProgress, .roster-progress) {
+    justify-content: center;
+}
+
+.roster-table
+    :is(
+        .member-column-filter,
+        .filterTrigger,
+        .roster-filter-trigger,
+        .department-filter-trigger,
+        .tutor-filter-label
+    ) {
+    position: relative;
+    display: grid;
+    width: 100%;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    text-align: center;
+}
+
+.roster-table
+    :is(.member-column-filter, .filterTrigger, .roster-filter-trigger, .department-filter-trigger, .tutor-filter-label)
+    > span:first-child:not(.ant-btn-icon) {
+    grid-column: 2;
+    justify-self: center;
+}
+
+.roster-table :is(.member-column-filter, .filterTrigger, .roster-filter-trigger, .department-filter-trigger) > .anticon,
+.roster-table :is(.filterTrigger, .roster-filter-trigger) > svg,
+.roster-table .tutor-filter-label > .ant-btn-icon {
+    position: static;
+    grid-column: 3;
+    justify-self: start;
+    padding-inline-start: 5px;
+}
+
+.roster-table a:not(.ant-btn):hover,
+.roster-table .ant-btn-link:not(.ant-btn-dangerous):hover,
+.roster-table .department-row-link:not(.department-remove):hover {
+    color: #6842a1 !important;
+    text-decoration: underline;
+    text-decoration-color: #6842a1;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    background: transparent !important;
+}
+
+.roster-table .ant-btn-link.ant-btn-dangerous:hover,
+.roster-table .department-row-link.department-remove:hover:not(:disabled) {
+    color: #b4242d !important;
+    text-decoration: underline;
+    text-decoration-color: #b4242d;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    background: transparent !important;
+}
+
+/* 只有正式名单卡片使用 roster-panel，演示页、选择弹窗和详情表格沿用原样式。 */
+.roster-panel:not(.cert-application-list) {
+    border: 1px solid #e8e2ef;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.roster-panel .roster-toolbar {
+    min-height: 64px;
+    box-sizing: border-box;
+    gap: 12px;
+    padding: 12px 20px;
+}
+
+.roster-panel .roster-toolbar :is(.ant-input-affix-wrapper, .ant-input-search) {
+    width: min(252px, 100%);
+    height: 32px;
+}
+
+.roster-panel .roster-toolbar .ant-input-affix-wrapper {
+    border-color: #eae4f1;
+    background: #faf8fc;
+}
+
+.roster-panel .roster-toolbar .ant-input-search .ant-input-affix-wrapper {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+}
+
+.roster-panel .roster-toolbar .ant-input-prefix {
+    color: #857894;
+}
+
+.roster-panel .roster-table th,
+.roster-panel .roster-table .ant-table-thead > tr > th {
+    padding: 13px 14px;
+    background: #f9f7fb;
+    color: #625b70;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    border-bottom: 1px solid #eeeaf2;
+}
+
+.roster-panel .roster-table .ant-table-thead > tr > th::before {
+    display: none;
+}
+
+.roster-panel table.roster-table td {
+    color: #343449;
+    line-height: 1.57143;
+    border-bottom-color: #eeeaf2;
+}
+
+.roster-panel .roster-table .roster-identity {
+    gap: 10px;
+    overflow-wrap: anywhere;
+}
+
+.roster-panel .roster-identity small {
+    display: block;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.57143;
+    color: #746e87;
+}
+
+.roster-panel .roster-table :is(.tutor-avatar, .department-avatar, .ant-avatar, .cert-application-person > span) {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    background: #eee8f7;
+    color: #775899;
+    font-size: 11px;
+}
+
+.roster-panel .roster-table .ant-avatar-string {
+    font-size: 11px;
+}
+
+.roster-panel .roster-table :is(.tutor-tag, .department-position, .admin-directory-role, .cert-application-tag) {
+    padding: 2px 7px;
+    border: 0;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.57143;
+}
+
+.roster-panel .roster-table .roster-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.roster-panel .roster-table .roster-actions :is(a, .ant-btn, .department-row-link) {
+    display: inline-flex;
+    align-items: center;
+    height: 27px;
+    padding: 0;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.roster-panel
+    .roster-table
+    .roster-actions
+    :is(a, .ant-btn, .department-row-link):not(.ant-btn-dangerous, .department-remove, :disabled) {
+    color: #704794;
+}
+
+.roster-panel :is(.member-pagination, .tutor-footer, .department-members-footer, .admin-directory-pagination) {
+    padding: 4px 20px 14px;
+}
+
+/* 勾选控件按中心对齐，避免行内基线把表头撑高。 */
+.roster-panel .roster-table th.ant-table-selection-column .ant-table-selection {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+}
+.roster-panel .roster-table th.ant-table-selection-column,
+.cert-application-list .roster-table th:first-child {
+    line-height: 0;
+}
+.cert-application-list .roster-table :is(th, td):first-child input {
+    margin: 0;
+    vertical-align: middle;
+}
+
+/* 仅限后台可点击的文字操作，保留危险和禁用状态。 */
+:is(
+        main:not(.admin-login) .ant-btn-link,
+        .roster-table a:not(.ant-btn),
+        .ant-modal .ant-btn-link,
+        .learning-routes .ant-btn-link,
+        .lr-course-detail-link.ant-btn,
+        .lr-course-row .lr-course-row-link.ant-btn,
+        .cert-badge-ledger-detail,
+        .cert-batch-reason-toggle,
+        .library-path button,
+        .eng-page button.eng-notice-detail,
+        .department-row-link
+    ):not(.ant-btn-dangerous):not(.department-remove):not(:disabled):not([aria-disabled='true']) {
+    color: #6842a1 !important;
+    text-decoration-color: currentColor;
+    text-underline-offset: 2px;
+}
+:is(
+        main:not(.admin-login) .ant-btn-link,
+        .roster-table a:not(.ant-btn),
+        .ant-modal .ant-btn-link,
+        .learning-routes .ant-btn-link,
+        .lr-course-detail-link.ant-btn,
+        .lr-course-row .lr-course-row-link.ant-btn,
+        .cert-badge-ledger-detail,
+        .cert-batch-reason-toggle,
+        .library-path button,
+        .eng-page button.eng-notice-detail,
+        .department-row-link
+    ):not(.ant-btn-dangerous):not(.department-remove):not(:disabled):not([aria-disabled='true']):is(
+        :hover,
+        :focus-visible,
+        :active
+    ) {
+    text-decoration: underline currentColor 1px !important;
+    text-underline-offset: 2px;
+}
+
+/* 管理名单与目录的工具栏。业务筛选和分页分别由各页面负责。 */
+.roster-panel .roster-toolbar,
+.roster-panel .roster-summary,
+.roster-panel .roster-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-width: 0;
+}
+.roster-panel .roster-summary,
+.roster-panel .roster-toolbar > .zg-count,
+.cert-application-toolbar.roster-toolbar > .cert-row:first-of-type {
+    margin: 0 0 0 auto;
+}
+.roster-summary strong,
+.admin-directory-toolbar strong,
+.cert-application-toolbar strong {
+    font-size: 19px;
+    color: #634e84;
+}
+.roster-panel .roster-toolbar :is(.ant-btn, button.department-action) {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 15px;
+    font-size: 14px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.roster-panel .roster-toolbar .ant-input-affix-wrapper {
+    box-sizing: border-box;
+    max-width: 100%;
+    border-radius: 8px;
+}
+.roster-panel .roster-search-trigger {
+    display: flex;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+}
+.roster-panel .roster-chips {
+    margin: 0;
+    padding: 0 20px 12px;
+}
+.roster-panel .roster-chips button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f5f1fb;
+    color: #634391;
+    border: 1px solid #eae4f1;
+    padding: 3px 9px;
+    border-radius: 8px;
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 18px;
+    cursor: pointer;
+}
+.roster-chips button > span:first-child {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 280px;
+}
+.roster-panel .roster-chips button:hover {
+    border-color: #81689c;
+}
+.roster-panel .roster-table .member-column-filter {
+    display: grid;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+}
+
+.library-page .library-table .roster-table button[aria-label='按文件大小排序'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.roster-panel .roster-table .member-column-filter:is(:hover, [aria-pressed='true']),
+.roster-panel .roster-table button[aria-pressed='true'] .anticon {
+    color: #634391;
+}
+body .roster-panel .roster-table :is(th, td) {
+    vertical-align: middle;
+    text-align: center;
+}
+body .roster-panel .roster-table thead tr th {
+    background: #f9f7fb;
+    color: #625b70;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    padding: 13px 14px;
+}
+body .roster-panel .roster-table tbody > tr:not(.ant-table-measure-row) > td:not(.ant-table-cell-row-hover) {
+    border-bottom-color: #eeeaf2;
+}
+body .roster-panel .roster-table tbody tr:not(.ant-table-measure-row, .ant-table-row-selected):hover > td {
+    background: #faf8fc;
+}
+body .roster-catalog.roster-panel {
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.roster-catalog .roster-toolbar {
+    justify-content: space-between;
+}
+.roster-catalog .roster-table .ant-table-tbody tr:not(.ant-table-measure-row) td {
+    padding: 14px;
+    font-size: 14px;
+}
+.roster-catalog .roster-table td:last-child > div {
+    justify-content: center;
+    gap: 8px 12px;
+}
+body .roster-catalog.roster-panel .roster-table td .ant-btn:not([disabled]) {
+    padding: 0;
+    min-height: 27px;
+    height: 27px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 13px;
+    color: #634391;
+}
+.roster-catalog .roster-table td .ant-btn:hover {
+    text-decoration: underline;
+}
+.roster-catalog .roster-table td:first-child button {
+    font-size: 14px;
+    font-weight: 500;
+}
+.roster-catalog .roster-table .ant-table-thead tr th {
+    text-align: center;
+}
+.eng-page .eng-notice-history-footer {
+    justify-content: flex-end;
+}
+.eng-page .roster-panel .roster-toolbar .ant-btn {
+    background: white;
+    border-color: #eae4f1;
+}
+.eng-page .roster-panel .roster-toolbar button:disabled {
+    background: #f5f5f5;
+    color: #999;
+}
+.eng-page .roster-panel nav[aria-label='通知历史分页'] button {
+    height: 30px;
+    min-width: 28px;
+    padding: 0 5px;
+    border: 0;
+    background: none;
+    color: #493663;
+}
+.eng-page .roster-panel nav[aria-label='通知历史分页'] button[aria-current='page'] {
+    background: #634391;
+    color: white;
+}
+.eng-page .roster-panel nav[aria-label='通知历史分页'] button:disabled {
+    opacity: 0.45;
+}
+.library-toolbar.roster-panel {
+    display: block;
+    padding-bottom: 0;
+}
+.library-toolbar.roster-panel .roster-toolbar {
+    padding: 16px 20px;
+}
+.library-toolbar.roster-panel .roster-toolbar > div {
+    margin-left: auto;
+}
+.library-toolbar.roster-panel input.ant-input {
+    padding: 0;
+    width: 100%;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+.library-toolbar.roster-panel .ant-input-affix-wrapper {
+    width: min(340px, 100%);
+}
+.library-toolbar.roster-panel .roster-chips {
+    padding: 0 20px 12px;
+}
+.zg-cert-shelf.roster-panel .roster-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.zg-ledger.roster-panel .roster-toolbar {
+    justify-content: space-between;
+}
+.zg-ledger.roster-panel .roster-toolbar .zg-count {
+    margin-bottom: 0;
+}
+
+body .roster-panel .roster-table th .member-column-filter {
+    display: grid;
+    width: 100%;
+}
+body .roster-panel .roster-table th .member-column-filter:is(:hover, [aria-pressed='true']) {
+    color: #634391;
+}
+.roster-panel .roster-chips button span:only-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.library-toolbar.roster-panel .roster-toolbar > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.library-toolbar.roster-panel h2 {
+    font-size: 16px;
+}
+.roster-panel .roster-table .roster-actions {
+    gap: 4px 10px;
+}
+.roster-panel .roster-table .roster-actions > button {
+    font-size: 13px;
+}
+
+/* 仅统一非弹窗导入结果和认证详情的表格外观，保持核验操作及列定义。 */
+main[data-page-width] :is(.member-import-table, .cert-detail-card) table:not(.ant-modal *) thead th {
+    background: #f9f7fb;
+    color: #625b70;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    padding-block: 13px;
+}
+main[data-page-width] :is(.member-import-table, .cert-detail-card) table:not(.ant-modal *) :is(td, th) {
+    border-bottom-color: #eeeaf2;
+}
+
+/* 普通数据表与组件表使用相同的两个上圆角，保留原滚动和筛选容器。 */
+main[data-page-width] .roster-panel:not(.library-table, .zg-ledger) table.roster-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+main[data-page-width]
+    .roster-panel:not(.library-table, .zg-ledger)
+    table.roster-table
+    thead
+    tr:first-child
+    > th:first-child {
+    border-top-left-radius: 12px;
+}
+main[data-page-width]
+    .roster-panel:not(.library-table, .zg-ledger)
+    table.roster-table
+    thead
+    tr:first-child
+    > th:last-child {
+    border-top-right-radius: 12px;
+}

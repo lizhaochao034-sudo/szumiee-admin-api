@@ -1,0 +1,112 @@
+/*
+ * 学习资料面板的布局与折叠样式，供 LearningResourcesPanel.tsx 使用。
+ *
+ * 面板用 grid 排布标题、提示与链接列表，靠 flex-wrap 和 min-width:0 适配侧栏窄宽度，
+ * 因此不设媒体查询；折叠态用 <details> 外框包裹，展开后的面板去掉重复边框。
+ * 位于课程详情 .lr-course-extras 卡片内时改用该卡片的主题变量，变量定义见
+ * src/features/learning-routes/route-management.css。
+ */
+
+.panel {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e5e9ef;
+    border-radius: 8px;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+/* 标题与操作按钮：窄宽度下按钮换行到第二行，避免挤压标题。 */
+.heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.heading h3 {
+    margin: 0;
+    font-size: 14px;
+}
+.muted {
+    margin: 0;
+    color: #667085;
+}
+/* 保留说明中的换行，按编辑时的段落显示。 */
+.note {
+    margin: 0;
+    white-space: pre-wrap;
+}
+/* 资料列表：无可用链接时由组件改渲染 .muted 占位文案。 */
+.links {
+    margin: 0;
+    padding-inline-start: 20px;
+}
+/* 对话框表单：标签与输入纵向排列，长链接允许在任意位置断行。 */
+.fields {
+    display: grid;
+    gap: 10px;
+}
+.fields label {
+    overflow-wrap: anywhere;
+}
+
+/* 折叠态：外框负责边框与内边距，展开后的面板不再重复边框。 */
+.collapsible {
+    min-width: 0;
+    border: 1px solid #e5e9ef;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fff;
+}
+
+.collapsible > summary {
+    cursor: pointer;
+}
+.collapsible > summary small {
+    margin-inline-start: 10px;
+}
+/* 折叠区已有外框，内嵌资料面板沿用该外框。 */
+.collapsible > .panel {
+    border: 0;
+    padding: 12px 0 0;
+}
+
+/* 课程详情卡片主题：借用 --lr-card-* 变量与路线卡片统一配色。 */
+:global(.lr-course-extras) .collapsible {
+    padding: 11px 14px;
+    border-color: var(--lr-card-border);
+    background: var(--lr-card-surface);
+}
+:global(.lr-course-extras) .collapsible > summary {
+    color: var(--lr-card-title);
+}
+:global(.lr-course-extras) .collapsible > summary small {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--lr-card-title);
+    background: var(--lr-card-tint);
+}
+:global(.lr-course-extras) .collapsible > .panel {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--lr-card-border);
+}
+:global(.lr-course-extras) .collapsible .links li::marker {
+    color: #8866b5;
+}
+:global(.lr-course-extras) .collapsible .links li + li {
+    margin-top: 3px;
+}
+
+/* 章节标题旁的资料数量，弱化字号以便与标题同行显示。 */
+.count {
+    margin-inline-start: 8px;
+    color: #667085;
+    font-size: 13px;
+    font-weight: 400;
+}

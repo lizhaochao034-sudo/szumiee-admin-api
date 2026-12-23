@@ -1,0 +1,15 @@
+/*
+ * 栏目标题的局部样式：字号随视口宽度缩放，并限制在 24–30px 的可读区间。
+ *
+ * .heading 对应 AdminPageHeading.tsx 中的 h1，未接入正文的栏目共用这一标题，
+ * 因此只控制标题自身的排版，容器留白交给页面或 AdminLayout 的内容区决定。
+ */
+
+/* margin 清零去掉 h1 的默认外边距；clamp 让窄屏标题不过大，宽屏也不超过 30px。 */
+.heading {
+    margin: 0;
+    color: #282637;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.35;
+    font-weight: 650;
+}

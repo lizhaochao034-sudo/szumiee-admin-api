@@ -1,0 +1,161 @@
+/* 成员名单的搜索、筛选、标签及行内操作。 */
+.people-members .member-list-card > .ant-card-body {
+    padding: 0;
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+.member-list-toolbar,
+.member-list-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.member-list-toolbar {
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 12px 20px;
+}
+
+.member-list-search {
+    width: min(100%, 252px);
+}
+
+.member-list-toolbar .ant-input-affix-wrapper {
+    border-color: #eae4f1;
+    background: #faf8fc;
+}
+
+.member-list-toolbar .ant-input-prefix {
+    color: #857894;
+}
+
+.member-list-controls .ant-btn {
+    font-size: 13px;
+    color: #69617c;
+    border-color: #eae4f1;
+}
+
+.member-list-count {
+    font-size: 13px;
+    color: #69617c;
+}
+
+.member-list-count strong {
+    margin-inline: 3px;
+    font-size: 20px;
+    color: #624d84;
+    font-variant-numeric: tabular-nums;
+}
+
+.people-members .member-list-card .ant-table-thead > tr > th {
+    background: #f9f7fb;
+    color: #625b70;
+    font-weight: 500;
+    padding: 13px 14px;
+}
+
+.people-members .member-list-card .ant-table-thead > tr > th::before {
+    display: none;
+}
+
+.people-members .member-list-card .ant-table-tbody > tr > td {
+    color: #343449;
+    padding: 13px 14px;
+    overflow-wrap: anywhere;
+}
+.member-column-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.member-column-filter .anticon {
+    font-size: 11px;
+}
+
+.member-column-filter:hover,
+.member-column-filter[aria-pressed='true'] {
+    color: #704794;
+}
+
+.member-role-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.member-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #f0edf5;
+    color: #665775;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.member-pill[data-tone='active'] {
+    background: #e6f3ec;
+    color: #24664e;
+}
+
+.member-pill[data-tone='withdrawn'] {
+    background: #fff2e3;
+    color: #8c5623;
+}
+
+.member-row-actions {
+    display: grid;
+    justify-items: start;
+    gap: 3px;
+}
+
+.people-members .member-row-actions :is(a, .ant-btn) {
+    display: inline-flex;
+    align-items: center;
+    height: 27px;
+    padding: 0;
+    color: #704794;
+    font-size: inherit;
+    white-space: nowrap;
+}
+
+.member-row-actions :is(a, .ant-btn):hover {
+    text-decoration: underline;
+}
+
+.member-pagination {
+    padding: 4px 20px 14px;
+}
+.member-list-card .member-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #ece8f1;
+    border-radius: 8px;
+    background: #faf9fc;
+}
+.member-list-card .member-active-filters .ant-tag {
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 9px;
+    border: 1px solid #e5dcef;
+    border-radius: 6px;
+    color: #51436a;
+    background: #fff;
+    line-height: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,49 @@
+/* 隔离样例的候选名单和分配表单布局。 */
+.demo-tutor-candidates {
+    max-height: 280px;
+    overflow: auto;
+    margin: 14px 0 8px;
+    border: 1px solid #ece8f1;
+    border-radius: 10px;
+}
+.demo-tutor-candidates label {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #ece8f1;
+    cursor: pointer;
+}
+.demo-tutor-candidates label:nth-child(even) {
+    background: #faf8fc;
+}
+.demo-tutor-candidates label:last-child {
+    border-bottom: 0;
+}
+.demo-tutor-candidates strong,
+.demo-tutor-candidates small {
+    display: block;
+}
+.demo-tutor-candidates small {
+    color: #56617a;
+}
+.demo-tutor-candidates p {
+    padding-inline: 16px;
+}
+.demo-tutor-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #663e99;
+    background: #eee7f5;
+    font-size: 11px;
+}
+.demo-tutor-form {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}

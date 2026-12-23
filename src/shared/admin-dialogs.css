@@ -1,0 +1,186 @@
+/* Keep the action bar reachable in short windows, including nested pickers. */
+body .ant-modal-root {
+    .ant-modal-mask {
+        background: rgba(34, 26, 53, 0.38);
+        backdrop-filter: blur(3px);
+    }
+    .ant-modal-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .ant-modal-wrap::before {
+        display: none;
+    }
+    .ant-modal-wrap .ant-modal {
+        top: 0;
+        margin: 0;
+        max-width: calc(100vw - 32px);
+        padding-bottom: 0;
+        text-align: left;
+    }
+    .ant-modal .ant-modal-container {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 32px);
+        overflow: hidden;
+        border-radius: 16px;
+        padding: 0;
+        background: white;
+        box-shadow: 0 16px 54px #20163b33;
+    }
+    .ant-modal .ant-modal-header {
+        flex: none;
+        margin: 0;
+        padding: 18px 58px 18px 24px;
+        border-bottom: 1px solid #ebe5f4;
+    }
+    .ant-modal .ant-modal-title {
+        font-size: 16px;
+        font-weight: 650;
+        line-height: 24px;
+        color: #303951;
+        overflow-wrap: anywhere;
+    }
+    .ant-modal .ant-modal-close {
+        top: 14px;
+        right: 16px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+    }
+    .ant-modal .ant-modal-close:hover {
+        background: #f3eef9;
+        color: #674495;
+    }
+    .ant-modal .ant-modal-body {
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 20px 24px;
+    }
+    .ant-modal .ant-modal-footer {
+        flex: none;
+        padding: 14px 24px;
+        margin: 0;
+        border-top: 1px solid #ebe5f4;
+        background: #fcfbfe;
+    }
+    .ant-modal-footer .ant-btn {
+        min-height: 32px;
+        border-radius: 8px;
+    }
+    .ant-form-item {
+        margin-bottom: 16px;
+    }
+    .ant-form-item-label > label {
+        color: #36415b;
+        font-size: 14px;
+    }
+    .ant-form-item-explain-error {
+        font-size: 13px;
+        line-height: 20px;
+    }
+    :is(
+        .ant-input:not(.ant-input-affix-wrapper *),
+        .ant-input-affix-wrapper,
+        .ant-picker,
+        .ant-select,
+        .ant-input-number
+    ):not(.ant-input-sm, .ant-select-sm) {
+        min-height: 32px;
+    }
+}
+:where(main[data-page-width], .ant-modal-body)
+    :is(
+        input:not([type]),
+        input[type='text'],
+        input[type='password'],
+        input[type='date'],
+        input[type='number'],
+        input[type='url'],
+        input[type='datetime-local'],
+        select,
+        textarea
+    ):not([class*='ant-'], .ant-select *, .ant-picker *, .ant-input-number *, .ant-input-affix-wrapper *) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 32px;
+    padding: 5px 10px;
+    font: inherit;
+    line-height: 1.5;
+    border: 1px solid #ded6ec;
+    border-radius: 8px;
+    background: white;
+    color: #303951;
+    &:hover:enabled {
+        border-color: #9877bb;
+    }
+    &:focus {
+        outline: 2px solid #e5d9f5;
+        border-color: #70499b;
+    }
+    &:disabled {
+        background: #f6f5f8;
+        color: #817c89;
+        cursor: not-allowed;
+    }
+}
+:where(main[data-page-width], .ant-modal-body) input[type='file'] {
+    max-width: 100%;
+    font: inherit;
+    color: #645b75;
+}
+:where(main[data-page-width], .ant-modal-body) input[type='file']::file-selector-button {
+    font: inherit;
+    cursor: pointer;
+    color: #624294;
+    background: #faf8fd;
+    border: 1px solid #ded6ec;
+    border-radius: 8px;
+    padding: 5px 12px;
+    margin-right: 10px;
+}
+:where(main[data-page-width], .ant-modal-body) :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: #654397;
+}
+:is(main[data-page-width], .ant-modal-body) .ant-alert {
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+body .ant-message .ant-message-notice-content {
+    border-radius: 10px;
+    padding: 10px 16px;
+    box-shadow: 0 6px 22px #2e1c4d1c;
+    max-width: min(540px, 92vw);
+    overflow-wrap: anywhere;
+}
+
+.ant-modal-body .agent-create-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+    min-width: 0;
+    border: 1px solid #ebe5f4;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 14px 0 0;
+    legend {
+        padding: 0 6px;
+        color: #343449;
+        font-weight: 600;
+    }
+    label:not(:has(input[type='checkbox'])) {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+    }
+}
+.ant-modal-body .library-upload-form button:not([class]):not(:where(.ant-select *, .ant-picker *)) {
+    min-height: 32px;
+    border: 1px solid #ded6ec;
+    border-radius: 8px;
+    color: #624294;
+    background: #fff;
+    font: inherit;
+}

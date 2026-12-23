@@ -1,0 +1,260 @@
+/* 管理员目录专属布局和样式。 */
+.admin-directory {
+    min-width: 0;
+    color: #374057;
+}
+
+.admin-directory-heading {
+    margin: 0 0 18px;
+}
+.admin-directory-heading small {
+    font-size: 12px;
+    color: #676d83;
+}
+.admin-directory-heading h1 {
+    margin: 3px 0;
+    color: #303b52;
+    font-size: 20px;
+    line-height: 1.4;
+}
+.admin-directory-heading p,
+.admin-directory-card-heading p {
+    margin: 3px 0 0;
+    color: #676d83;
+    font-size: 12px;
+}
+
+.admin-directory-card {
+    background: #fff;
+    border: 1px solid #ebe5f2;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgb(63 47 94 / 3%);
+}
+
+.admin-directory-card-heading,
+.admin-directory-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 13px 16px;
+}
+
+.admin-directory-card-heading h2 {
+    margin: 0;
+    color: #303b52;
+    font-size: 17px;
+}
+.admin-directory-toolbar .ant-btn-primary {
+    background: linear-gradient(110deg, #395ba2, #704695);
+    border-color: transparent;
+    box-shadow: 0 4px 9px rgb(73 58 133 / 18%);
+}
+.admin-directory-toolbar .ant-btn-primary:hover {
+    filter: brightness(1.12);
+}
+.admin-directory-table-scroll {
+    overflow-x: auto;
+}
+.admin-directory-table {
+    width: 100%;
+    min-width: 1040px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.admin-directory-table th,
+.admin-directory-table td {
+    text-align: left;
+    padding: 13px 14px;
+    border-bottom: 1px solid #eeeaf2;
+}
+.admin-directory-table th {
+    background: #f7f5f9;
+    color: #625b70;
+    font-weight: 500;
+}
+.admin-directory-table td {
+    background: #fff;
+}
+.admin-directory-table tbody tr:hover td {
+    background: #faf8fc;
+}
+.admin-directory-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    border-block: 1px solid #eeeaf2;
+    background: #fff;
+}
+.admin-directory-toolbar .ant-space {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.admin-directory-toolbar .ant-input-affix-wrapper {
+    width: min(252px, 100%);
+    background: #faf8fc;
+}
+.admin-directory-table th:nth-child(1) {
+    width: 70px;
+}
+.admin-directory-table th:nth-child(2) {
+    width: 152px;
+}
+.admin-directory-table th:nth-child(3) {
+    width: 184px;
+}
+.admin-directory-table th:nth-child(4) {
+    width: 136px;
+}
+.admin-directory-table th:nth-child(5) {
+    width: 100px;
+}
+.admin-directory-table th:nth-child(6) {
+    width: 352px;
+}
+.admin-directory-table th:nth-child(7) {
+    width: 146px;
+}
+.admin-directory-table td strong {
+    font-weight: 400;
+}
+.admin-directory-table .admin-directory-empty {
+    text-align: center;
+    padding-block: 24px;
+}
+.admin-directory .admin-directory-avatar {
+    color: #604780;
+    background: #eee8f7;
+    font-size: 12px;
+}
+.admin-directory .admin-directory-avatar .ant-avatar-string {
+    font-size: 11px;
+}
+.admin-directory-avatar-link {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    vertical-align: middle;
+    position: relative;
+}
+.admin-directory-avatar-edit {
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+    padding: 0 4px;
+    border: 1px solid #e8def0;
+    border-radius: 7px;
+    background: #fff;
+    color: #68468e;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.admin-directory-role {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    color: #665775;
+    background: #f0edf5;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.admin-directory-role[data-super='true'] {
+    color: #634582;
+    background: #eee7f5;
+}
+.admin-directory-password,
+.admin-directory-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.admin-directory-password > span {
+    flex: 1;
+    max-width: 220px;
+    padding: 8px 10px;
+    white-space: nowrap;
+    background: #f8f6fa;
+    border: 1px solid #ebe5f2;
+    border-radius: 7px;
+    font-size: 12px;
+    color: #62647a;
+}
+.admin-directory-password > .ant-btn,
+.admin-directory-actions > .ant-btn {
+    font-size: 12px;
+}
+.admin-directory-actions > .ant-btn,
+.admin-directory-footer .ant-btn-link {
+    padding-inline: 0;
+}
+.admin-directory-actions > .ant-btn-link:not(.ant-btn-dangerous) {
+    color: #68468e;
+}
+.admin-directory-footer .ant-btn-link {
+    font-size: 12px;
+    color: #68468e;
+}
+.admin-directory-pagination {
+    padding: 8px 16px 4px;
+}
+.admin-directory-footer {
+    padding-block: 10px;
+    color: #676d83;
+    font-size: 12px;
+}
+.admin-appointment-candidates {
+    max-height: 300px;
+    overflow-y: auto;
+    list-style: none;
+    padding: 0;
+}
+.admin-appointment-candidates li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0edf4;
+}
+
+.admin-directory-toolbar .ant-space {
+    max-width: 100%;
+    gap: 12px;
+}
+.admin-directory-toolbar .ant-space-item {
+    max-width: 100%;
+}
+.admin-directory-toolbar .ant-input-search {
+    max-width: 100%;
+}
+
+.admin-directory-table.roster-table .admin-directory-password {
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) minmax(150px, 190px) minmax(70px, 1fr);
+    gap: 6px;
+    align-items: center;
+}
+.admin-directory-table .admin-directory-password > span {
+    grid-column: 2;
+    width: 100%;
+    padding: 6px;
+    box-sizing: border-box;
+}
+.admin-directory-table .admin-directory-password > .ant-btn {
+    grid-column: 3;
+    justify-self: start;
+}
+.roster-panel table.admin-directory-table.roster-table td {
+    padding-block: 10px;
+}
+.admin-directory-table .admin-directory-actions.roster-actions {
+    gap: 4px;
+}

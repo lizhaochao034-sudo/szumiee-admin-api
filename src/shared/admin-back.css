@@ -1,0 +1,40 @@
+/* 仅对齐含返回按钮的操作行，保留路径链接、主按钮和禁用态的配色。 */
+body :is(button, a)[data-admin-back],
+body :is(header, div):has(> [data-admin-back]) > button,
+body header[class*='taskHeader']:has(> [data-admin-back]) .ant-btn {
+    height: 32px !important;
+    min-height: 32px !important;
+    box-sizing: border-box;
+    font-size: 14px !important;
+    padding-block: 0 !important;
+}
+body :is(button, a)[data-admin-back] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 15px !important;
+    border: 1px solid #d9d9d9;
+    border-radius: 9px;
+    background: white;
+
+    text-decoration: none;
+    white-space: nowrap;
+}
+body :is(button, a)[data-admin-back]:not(:disabled) {
+    color: rgba(0, 0, 0, 0.88);
+}
+body :is(button, a)[data-admin-back] .anticon {
+    font-size: 14px;
+    color: inherit;
+}
+body :is(button, a)[data-admin-back]:not(:disabled):is(:hover, :active, :focus-visible) {
+    color: #81689c !important;
+    border-color: #81689c !important;
+    background: white;
+    text-decoration: none;
+}
+body [data-admin-back]:focus-visible {
+    outline: 2px solid #81689c;
+    outline-offset: 2px;
+}

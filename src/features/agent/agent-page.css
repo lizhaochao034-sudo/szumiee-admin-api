@@ -1,0 +1,109 @@
+/* 全平台用量和当前 Agent 的独立配置区。 */
+.agent-metrics,
+.agent-editor {
+    display: grid;
+    gap: 16px;
+}
+.agent-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 18px 0;
+}
+.agent-metrics > div,
+.agent-editor > aside,
+.agent-editor > section {
+    border: 1px solid #e3e5ed;
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+.agent-metrics > div,
+.agent-editor > aside {
+    background: #f7f8fc;
+}
+.agent-metrics dd {
+    margin: 6px 0 0;
+    font-size: 1.2rem;
+    font-weight: 650;
+}
+.agent-editor {
+    grid-template-columns: minmax(170px, 0.7fr) 1fr 1.3fr;
+    align-items: start;
+}
+.agent-editor h3 {
+    margin: 0 0 14px;
+}
+.agent-editor label {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.agent-editor > .ant-space {
+    grid-column: 2 / -1;
+}
+@media (max-width: 950px) {
+    .agent-editor {
+        grid-template-columns: 1fr;
+    }
+    .agent-editor > .ant-space {
+        grid-column: auto;
+    }
+}
+@media (max-width: 600px) {
+    .agent-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+.agent-management {
+    padding: 6px;
+    color: #39374f;
+}
+.agent-management header {
+    margin-bottom: 24px;
+}
+.agent-management h1 {
+    margin: 0;
+    font-size: 24px;
+}
+.agent-usage .ant-card-body {
+    padding: 26px 28px;
+}
+.agent-usage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.agent-usage-head h2 {
+    margin: 6px 0;
+    font-size: 19px;
+}
+.agent-usage-head small,
+.agent-usage summary {
+    color: #72658c;
+}
+.agent-usage .agent-metrics {
+    padding-block: 18px;
+    border-block: 1px solid #e9e3f2;
+}
+.agent-usage .agent-metrics > div {
+    border: 0;
+    border-right: 1px solid #eee8f4;
+    border-radius: 0;
+    background: none;
+}
+.agent-usage .agent-metrics dd {
+    color: #695394;
+}
+.agent-trend {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: 220px;
+    color: #716781;
+}
+.agent-trend p {
+    margin: 0;
+}
+.agent-usage summary {
+    cursor: pointer;
+}

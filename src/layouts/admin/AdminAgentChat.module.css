@@ -1,0 +1,85 @@
+/*
+ * 管理员 Agent 浮窗的局部样式：右下角常驻圆形触发器，面板以触发器为锚点向上展开。
+ *
+ * 定位分两层：.widget 固定在视口右下角，.panel 相对它向上偏出，因此页面滚动时浮窗位置不变，
+ * 面板也不会被内容区的滚动容器裁切。宽高用 min() 结合 dvw/dvh，窄屏或软键盘压缩视口时
+ * 面板随可用空间收缩，不溢出屏幕。间距与尺寸取自 AdminLayout.module.css 在 .layout 上
+ * 声明的 --admin-agent-* 变量，浮窗作为 Layout 的子节点直接继承，调整布局只需改那一处。
+ *
+ * 类名与元素的对应：.widget 是最外层定位容器，.trigger 是圆形触发按钮，.panel 是
+ * role="dialog" 的面板，.header、.messages、.composer 依次对应面板标题栏、消息滚动区和输入区。
+ */
+
+.widget {
+    position: fixed;
+    z-index: 90;
+    inset-inline-end: var(--admin-agent-edge);
+    inset-block-end: var(--admin-agent-bottom);
+}
+/* 触发器沿用后台主按钮渐变，悬停时压暗一级；尺寸沿用布局变量，与内容区底部的浮窗留白一致。 */
+.trigger:global(.ant-btn) {
+    width: var(--admin-agent-size);
+    height: var(--admin-agent-size);
+    background: linear-gradient(110deg, #395ba2, #764a96);
+    box-shadow: 0 4px 14px #55387a44;
+    font-size: 22px;
+}
+.widget .trigger:global(.ant-btn):not(:disabled):hover {
+    background: linear-gradient(110deg, #304d89, #643f80);
+}
+/* 面板以触发器为锚点向上展开，宽高随视口可用空间收缩。 */
+.panel {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(var(--admin-agent-size) + 12px);
+    display: flex;
+    flex-direction: column;
+    width: min(360px, calc(100dvw - 2 * var(--admin-agent-edge)));
+    height: min(420px, calc(100dvh - var(--admin-agent-bottom) - var(--admin-agent-size) - 24px));
+    border: 1px solid #e7e0ef;
+    border-radius: 14px;
+    background: white;
+    color: #344054;
+    box-shadow: 0 10px 36px #33224e33;
+    overflow: hidden;
+}
+.panel:focus-visible {
+    outline: 2px solid #8b62c2;
+    outline-offset: 2px;
+}
+/* 标题栏为浅紫底，与白色消息区拉开层次，收起按钮始终保持在右上角可见。 */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px 8px 16px;
+    background: #f7f2fc;
+}
+.header h2 {
+    margin: 0;
+    color: #55387a;
+    font-size: 16px;
+}
+/* 消息区独立滚动，使收起按钮和输入区始终可用。 */
+.messages {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 12px 16px;
+}
+.messages p {
+    margin: 0;
+    color: #667085;
+}
+/* 输入区固定在面板底部，与消息区用细分隔线分开；textarea 禁止手动缩放，避免撑破定高的面板。 */
+.composer {
+    display: flex;
+    gap: 8px;
+    align-items: end;
+    padding: 10px 12px;
+    border-top: 1px solid #e7e0ef;
+}
+.composer textarea {
+    resize: none;
+}

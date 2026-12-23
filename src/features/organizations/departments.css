@@ -1,0 +1,444 @@
+/* 部门首页的分组卡片与训练营摘要。 */
+.department-directory {
+    --department-border: #ebe5f2;
+    --department-muted: #68768b;
+    --department-text: #26344b;
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+    color: var(--department-text);
+    container-type: inline-size;
+}
+.department-directory .people-heading small,
+.department-directory .people-heading p {
+    color: var(--department-muted);
+    font-size: 11px;
+}
+.department-directory .people-heading h1 {
+    color: var(--department-text);
+    font-size: 18px;
+    margin: 2px 0;
+}
+.department-group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.department-group-title h2,
+.department-card h3,
+.department-camp h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+}
+.department-group-title span,
+.department-note {
+    color: var(--department-muted);
+    font-size: 11px;
+}
+.department-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.department-grid[data-group='business'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.department-card,
+.department-camp {
+    border: 1px solid var(--department-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 18px #5c377604;
+}
+.department-card {
+    min-width: 0;
+    min-height: 213px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+.department-card-top,
+.department-card-footer,
+.department-camp-header,
+.department-camp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.department-number {
+    color: #aa91c7;
+    font-size: 16px;
+    font-weight: 700;
+}
+.department-tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 3px 7px;
+    background: #f0eef4;
+    color: var(--department-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+.department-roles {
+    display: grid;
+    gap: 9px;
+}
+.department-role {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-height: 23px;
+}
+.department-role .ant-btn {
+    max-width: 100%;
+    height: auto;
+    padding: 0;
+    color: #7653a5;
+    font-size: 12px;
+}
+.department-role .ant-btn > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.department-card-footer {
+    border-top: 1px solid var(--department-border);
+    padding-top: 10px;
+    margin-top: auto;
+}
+.department-avatars {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+.department-avatar {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #eee7f7;
+    color: #704c9c;
+    font-size: 8px;
+    line-height: 1;
+}
+.department-action {
+    flex: none;
+    min-height: 26px;
+    border: 1px solid var(--department-border);
+    border-radius: 7px;
+    padding: 2px 8px;
+    color: inherit;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.department-action span {
+    margin-right: 3px;
+}
+.department-action:hover,
+.department-action:focus-visible {
+    border-color: #8e68ac;
+}
+.department-action-primary {
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(110deg, #395ba2, #764a96);
+    box-shadow: 0 4px 9px #6e539b26;
+}
+.department-camps {
+    display: grid;
+    gap: 12px;
+}
+.department-camp-header {
+    align-items: flex-start;
+    padding: 15px 16px 0;
+}
+.department-camp-header p {
+    margin: 4px 0 0;
+    color: var(--department-muted);
+    font-size: 11px;
+}
+.department-camp-header > .department-action {
+    margin-top: 7px;
+}
+.department-camp-body {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 15px 16px 18px;
+}
+.department-camp-body > span:not(.department-tag) {
+    font-size: 12px;
+}
+.department-camp-feedback {
+    margin: 0;
+    padding: 0 16px 12px;
+    color: var(--department-muted);
+    font-size: 12px;
+}
+.department-camp-footer {
+    border-top: 1px solid var(--department-border);
+    padding: 12px 16px;
+    color: var(--department-muted);
+    font-size: 11px;
+    flex-wrap: wrap;
+}
+.department-year {
+    color: var(--department-muted);
+    font-size: 12px;
+}
+.department-year summary {
+    width: fit-content;
+    padding: 4px 0;
+    cursor: pointer;
+}
+.department-year .ant-input-search {
+    max-width: 260px;
+}
+@container (max-width: 850px) {
+    .department-grid,
+    .department-grid[data-group='business'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container (max-width: 460px) {
+    .department-grid,
+    .department-grid[data-group='business'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+/* 部门详情按照摘要、成员工具栏、名单与分页组织。 */
+.department-detail {
+    gap: 16px;
+}
+.department-detail-heading,
+.department-detail-navigation,
+.department-summary,
+.department-list-heading,
+.department-detail-toolbar,
+.department-members-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.department-detail-heading,
+.department-summary,
+.department-list-heading,
+.department-members-footer {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.department-detail-heading {
+    margin-bottom: 2px;
+}
+.department-detail-navigation {
+    flex-wrap: wrap;
+}
+.department-detail-navigation .department-action {
+    min-height: 32px;
+    padding-inline: 12px;
+}
+.department-action:disabled,
+.department-row-link:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.department-detail-card {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--department-border);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px #5c377604;
+}
+.department-summary {
+    min-height: 118px;
+    padding: 16px;
+}
+.department-summary h2,
+.department-list-heading h2 {
+    margin: 0;
+    font-size: 15px;
+}
+.department-summary h2 {
+    margin-top: 8px;
+}
+.department-summary p,
+.department-list-heading p,
+.department-members-footer p {
+    margin: 4px 0;
+    font-size: 11px;
+    color: var(--department-muted);
+}
+.department-list-heading {
+    padding: 14px 16px 6px;
+}
+.department-detail-toolbar {
+    padding: 16px;
+    flex-wrap: wrap;
+}
+.department-detail-toolbar .ant-input-affix-wrapper {
+    max-width: 252px;
+    background: #f8f7fa;
+}
+.department-detail-toolbar .ant-input-prefix {
+    color: #867b9d;
+}
+.department-detail-matches {
+    margin-inline-start: auto;
+    color: #69617c;
+    font-size: 13px;
+}
+.department-detail-matches strong {
+    color: #624d84;
+    font-size: 20px;
+    margin-inline: 4px;
+}
+.department-list-alert {
+    margin: 0 16px 12px;
+}
+.department-list-scroll {
+    overflow-x: auto;
+}
+.department-members-table {
+    width: 100%;
+    min-width: 940px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.department-members-table th,
+.department-members-table td {
+    padding: 13px 14px;
+    text-align: left;
+    font-size: 13px;
+    border-bottom: 1px solid #eeeaf2;
+}
+.department-members-table th {
+    background: #f7f5f9;
+    height: 44px;
+    color: #625b70;
+    font-weight: 500;
+}
+.department-members-table td {
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+.department-members-table tbody tr:hover td {
+    background: #faf8fc;
+}
+.department-members-table td.department-empty {
+    padding: 30px 14px;
+    text-align: center;
+}
+.department-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.department-filter-trigger .anticon {
+    font-size: 11px;
+}
+.department-filter-trigger:hover,
+.department-filter-trigger[aria-pressed='true'] {
+    color: #704794;
+}
+.department-filter-trigger:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+.department-member-identity {
+    display: flex;
+    align-items: center;
+}
+.department-position {
+    background: #f0edf5;
+    color: #665775;
+    white-space: normal;
+    margin: 2px;
+}
+.department-row-link {
+    color: #6842a1;
+    border: 0;
+    background: transparent;
+    padding: 2px 0;
+    cursor: pointer;
+}
+.department-row-link:hover:not(:disabled),
+.department-row-link:focus-visible {
+    text-decoration: underline;
+}
+.department-remove {
+    color: #a53b38;
+}
+.department-members-footer {
+    padding: 10px 16px;
+}
+.department-members-footer nav {
+    margin-inline-start: auto;
+}
+.department-change-fields .department-note {
+    color: #68768b;
+}
+
+.department-camp-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.department-camp-leaders {
+    list-style: none;
+    padding: 0;
+}
+
+.department-camp-leaders li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-block: 8px;
+}
+
+@media (max-width: 700px) {
+    .department-camp-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.camp-roster > h3 {
+    margin: 0;
+    padding: 16px 20px 0;
+    font-size: 16px;
+}
+.camp-roster .roster-toolbar .ant-input-affix-wrapper {
+    max-width: 252px;
+}
+.camp-roster .department-detail-matches {
+    margin-left: auto;
+}
+.camp-roster .ant-table .ant-table-cell {
+    text-align: center;
+}
+.camp-roster .ant-tag {
+    margin: 0;
+}
+.camp-roster .department-members-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}

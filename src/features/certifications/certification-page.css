@@ -1,0 +1,550 @@
+/* 工程师认定申请卡片和表头筛选。 */
+.cert-workspace .cert-application-list {
+    gap: 0;
+    margin: 0 -24px;
+    --cert-line: #eee9f4;
+    --cert-muted: #626d83;
+    --cert-purple: #62409a;
+}
+#cert-application-heading {
+    font-size: 18px;
+    line-height: 26px;
+    margin: 0;
+}
+.cert-workspace .cert-view-tabs > .ant-tabs-nav {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    margin-inline-end: -4px;
+}
+.cert-workspace .cert-view-tabs > .ant-tabs-nav::before {
+    display: none;
+}
+.cert-workspace .cert-view-tabs > .ant-tabs-nav > .ant-tabs-nav-wrap {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+.cert-application-list .cert-application-toolbar .ant-input {
+    padding: 0;
+    border: 0;
+    height: auto;
+}
+.cert-application-toolbar .cert-row:first-of-type {
+    margin-inline-start: auto;
+}
+.cert-application-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 0 24px 14px;
+    color: var(--cert-muted);
+}
+.cert-application-toolbar strong {
+    color: #624d84;
+    font-size: 20px;
+}
+.cert-application-list .cert-table-wrap {
+    border-top: 1px solid var(--cert-line);
+}
+.cert-application-list table {
+    min-width: 920px;
+    font-size: 13px;
+}
+.cert-application-list .roster-table td {
+    padding: 13px 14px;
+    background: #fff;
+}
+.cert-application-list .roster-table tbody tr:hover td {
+    background: #faf8fc;
+}
+.cert-application-list .roster-table :is(th, td):first-child {
+    width: 46px;
+    min-width: 46px;
+}
+.cert-application-list td:last-child {
+    min-width: 100px;
+}
+.cert-application-list td:nth-child(8) {
+    white-space: nowrap;
+}
+.cert-application-list .roster-table strong {
+    font-weight: 400;
+}
+/* 将图标放在列名右侧，标题自身仍然对准列中心。 */
+.cert-application-list .roster-table th:has(.cert-filter-trigger) {
+    position: relative;
+    padding-inline: 25px;
+}
+.cert-application-list .cert-filter-trigger {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-inline-start: 3px;
+    width: 23px;
+    height: 24px;
+    border: 0;
+    color: inherit;
+}
+.cert-application-list .cert-filter-trigger .anticon {
+    font-size: 11px;
+}
+.cert-application-list .cert-filter-trigger:hover,
+.cert-application-list .cert-filter-trigger[aria-pressed='true'] {
+    color: #704794;
+    background: #f0e9f8;
+}
+.cert-filter-stack,
+.cert-filter-field {
+    display: grid;
+    gap: 8px;
+}
+.cert-filter-field select {
+    padding: 5px 8px;
+    border: 1px solid #d8d5e0;
+    border-radius: 6px;
+}
+.cert-application-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cert-application-person > span {
+    display: inline-grid;
+    flex: 0 0 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f1eafa;
+    color: var(--cert-purple);
+    font-size: 10px;
+}
+.cert-application-person small {
+    color: var(--cert-muted);
+    margin-top: 3px;
+}
+.cert-application-list .cert-application-actions .ant-btn-link:disabled,
+.cert-application-list .cert-application-actions .ant-btn-link:disabled:hover {
+    color: #76688a !important;
+    text-decoration: none;
+}
+.cert-application-tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #edf0f7;
+    color: #465976;
+}
+.cert-application-tag[data-tone='success'],
+.cert-application-tag[data-tone='passed'] {
+    background: #e6f4ed;
+    color: #25664d;
+}
+.cert-application-tag[data-tone='minister_approved'],
+.cert-application-tag[data-tone='processing'] {
+    background: #fff2dc;
+    color: #7c520e;
+}
+.cert-application-tag[data-tone='rejected'] {
+    background: #fbe9ea;
+    color: #96363b;
+}
+.cert-application-list .cert-application-empty {
+    height: 100px;
+    text-align: center;
+}
+.cert-application-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-block: 4px 14px;
+}
+.cert-application-list > :not(header, .cert-application-toolbar, .cert-table-wrap) {
+    margin-inline: 24px;
+    justify-self: start;
+}
+.cert-application-list > .cert-application-footer {
+    justify-self: stretch;
+}
+.cert-application-list p[role='status']:empty {
+    display: none;
+}
+.cert-workspace:has(.cert-counts) .ant-tabs .cert-application-list {
+    gap: 0;
+}
+.cert-application-toolbar .ant-btn-primary:disabled {
+    background: #f2edf7;
+    color: #6e607e;
+}
+
+/* 申请详情占用认定工作区，材料表与申请信息在窄屏顺序呈现。 */
+.cert-workspace > .cert-detail-tabs {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+.cert-detail-tabs > .ant-tabs-nav {
+    display: none;
+}
+.cert-detail-tabs > .ant-tabs-content-holder {
+    padding: 0;
+}
+.cert-detail {
+    position: relative;
+}
+.cert-detail-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.cert-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(245px, 1fr);
+    gap: 18px;
+}
+.cert-detail-card {
+    border: 1px solid #e9e1f0;
+    border-radius: 12px;
+    padding: 18px;
+    min-width: 0;
+    align-self: start;
+}
+.cert-panel .cert-detail-card {
+    background: #fff;
+    padding: 18px;
+    border-radius: 12px;
+}
+.cert-detail tbody th {
+    background: white;
+    white-space: normal;
+}
+.cert-detail-card h2 {
+    font-size: 15px;
+    margin: 14px 0 8px;
+}
+.cert-detail-card > h2:first-child {
+    margin-top: 0;
+}
+.cert-detail-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+}
+.cert-detail-identity > .cert-application-tag {
+    margin-inline-start: auto;
+}
+.cert-detail-identity small {
+    display: block;
+    color: #626d83;
+}
+.cert-detail-identity .cert-application-person {
+    --cert-purple: #62409a;
+}
+.cert-detail-note {
+    margin: 18px 0;
+    background: #f4effb;
+    padding: 10px 12px;
+    border: 1px solid #e9e1f0;
+    border-radius: 7px;
+    color: #62409a;
+}
+.cert-detail .cert-table-wrap {
+    overflow-x: auto;
+}
+.cert-detail table {
+    min-width: 540px;
+}
+.cert-detail-steps {
+    display: grid;
+    gap: 24px;
+    list-style: none;
+    padding: 0;
+    margin-block: 16px 8px;
+}
+.cert-detail-steps span {
+    display: block;
+    margin-top: 4px;
+    color: #626d83;
+}
+.cert-detail-facts {
+    display: grid;
+    grid-template-columns: minmax(105px, auto) minmax(0, 1fr);
+    font-size: 13px;
+}
+.cert-detail-facts > * {
+    padding-block: 9px;
+    border-bottom: 1px solid #eee9f4;
+}
+.cert-detail-facts dt {
+    color: #626d83;
+}
+.cert-detail-facts dd {
+    margin: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+.cert-manual-form {
+    display: grid;
+    gap: 12px;
+}
+.cert-manual-form label {
+    display: grid;
+    gap: 5px;
+}
+.cert-manual-form input:not([type='checkbox']),
+.cert-manual-form textarea,
+.cert-manual-form select {
+    width: 100%;
+    border: 1px solid #d8cee3;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font: inherit;
+}
+.cert-manual-form textarea {
+    min-height: 74px;
+    resize: vertical;
+}
+.cert-manual-note {
+    margin: 0;
+    padding: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #faf5ed;
+    border: 1px solid #efdfc6;
+    border-radius: 7px;
+}
+.cert-manual-picker .cert-manual-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 10px;
+}
+.cert-manual-picker .cert-manual-filters > * {
+    min-width: 0;
+    box-sizing: border-box;
+}
+.cert-manual-picker .ant-modal-header {
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee9f4;
+}
+.cert-manual-picker .ant-modal-body {
+    padding-block: 18px;
+}
+.cert-manual-picker .ant-modal-footer {
+    padding-top: 12px;
+    border-top: 1px solid #eee9f4;
+}
+.cert-manual-picker .cert-manual-list[aria-label='在训学员候选'] {
+    max-height: 208px;
+    border: 1px solid #eee9f4;
+    border-radius: 7px;
+}
+.cert-manual-picker .cert-manual-list[aria-label='在训学员候选'] li {
+    padding: 0;
+}
+.cert-manual-picker .cert-manual-list li:last-child {
+    border-bottom: 0;
+}
+.cert-manual-picker .cert-manual-list label {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+.cert-manual-candidate {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.cert-manual-picker .cert-manual-candidate > :is(strong, small) {
+    display: block;
+}
+.cert-manual-candidate small,
+.cert-manual-selected {
+    color: #626d83;
+}
+.cert-manual-school-error {
+    color: #96363b;
+}
+.cert-manual-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 180px;
+    overflow: auto;
+}
+.cert-manual-list li,
+.cert-manual-list label,
+.cert-manual-form .cert-manual-ack {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cert-manual-list li {
+    justify-content: space-between;
+    padding: 5px 4px;
+    border-bottom: 1px solid #eee9f4;
+}
+.cert-manual-form summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+.cert-manual-table {
+    max-height: 42vh;
+    overflow: auto;
+}
+.cert-manual-table table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.cert-manual-table thead th {
+    position: sticky;
+    top: 0;
+    background: #f7f5fa;
+    z-index: 1;
+}
+.cert-manual-table :is(th, td) {
+    text-align: start;
+    padding: 8px;
+    border-bottom: 1px solid #eee9f4;
+}
+.cert-manual-table th:nth-child(4) {
+    width: 285px;
+}
+.cert-manual-table th:last-child {
+    width: 140px;
+}
+.cert-manual-table small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.cert-manual-table input[aria-invalid='true'] + small,
+.cert-manual-form [role='alert'] {
+    color: #96363b;
+}
+
+.cert-batch-modal .ant-modal-body,
+.cert-manual-modal .ant-modal-body {
+    padding-block: 12px;
+}
+.cert-batch-modal .ant-btn-primary,
+.cert-manual-modal .ant-btn-primary {
+    background: linear-gradient(110deg, #395aa8, #764797);
+}
+.cert-batch-modal .ant-btn-primary:disabled,
+.cert-manual-modal .ant-btn-primary:disabled {
+    background: #f2edf7;
+    color: #6e607e;
+}
+.cert-batch-rows {
+    list-style: none;
+    padding: 0;
+    max-height: 260px;
+    overflow: auto;
+}
+.cert-batch-rows li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #eee9f4;
+}
+.cert-batch-rows [data-failed='true'] {
+    color: #96363b;
+}
+.cert-batch-note {
+    color: #626d83;
+    font-size: 13px;
+}
+.cert-batch-reason-toggle {
+    border: 0;
+    background: transparent;
+    color: #62409a;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+.cert-batch-reason-toggle:hover {
+    text-decoration: underline;
+}
+.cert-batch-reason {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+.cert-batch-reason textarea {
+    border: 1px solid #d8d5e0;
+    border-radius: 6px;
+    padding: 7px 8px;
+    resize: vertical;
+}
+
+@media (min-width: 1151px) {
+    .cert-workspace:has(> .cert-detail-tabs) > .cert-heading {
+        padding-inline-end: 360px;
+    }
+    .cert-detail-actions {
+        position: absolute;
+        inset-block-start: -80px;
+        inset-inline-end: 0;
+        margin: 0;
+    }
+}
+
+@media (max-width: 1150px) {
+    .cert-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.zg-cert-shelf .roster-toolbar,
+.zg-cert-shelf footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 6px;
+}
+.zg-cert-shelf footer {
+    justify-content: space-between;
+    color: #675d7b;
+    font-size: 13px;
+}
+.zg-cert-shelf .ant-select {
+    min-width: 126px;
+}
+.zg-cert-scroll {
+    overflow: auto;
+}
+.zg-cert-scroll table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+.zg-cert-scroll td {
+    max-width: 260px;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+.zg-cert-shelf .zg-pdf {
+    background: #fbf9ff;
+    border: 1px solid #ddd3ef;
+    color: #6842a1;
+    font-weight: 600;
+    padding: 12px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.zg-cert-shelf .ant-empty {
+    margin: 54px auto;
+}
+.zg-cert-shelf .ant-segmented-item-selected {
+    background: #6842a1;
+    color: white;
+}

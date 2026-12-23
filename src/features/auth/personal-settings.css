@@ -1,0 +1,82 @@
+.personal-settings {
+    display: grid;
+    gap: 18px;
+}
+.personal-settings__header,
+.personal-settings__summary,
+.personal-settings__row,
+.personal-settings__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.personal-settings__header h1 {
+    margin: 3px 0 4px;
+    font-size: 1.5rem;
+}
+.personal-settings__header p {
+    margin: 0;
+}
+.personal-settings small {
+    color: #665f76;
+    display: block;
+    margin-top: 4px;
+}
+.personal-settings__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 18px;
+}
+.personal-settings__grid .ant-card {
+    min-width: 0;
+}
+.personal-settings__summary {
+    justify-content: flex-start;
+    margin: 0 0 20px;
+}
+.personal-settings__summary .ant-avatar {
+    color: #654783;
+    background: #eee6f6;
+}
+.personal-settings__summary .ant-btn {
+    margin-left: auto;
+}
+.personal-settings__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.personal-settings__fields label:last-child {
+    grid-column: 1 / -1;
+}
+.personal-settings__fields .ant-input {
+    margin-top: 5px;
+}
+.personal-settings__actions {
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+.personal-settings__row {
+    border-bottom: 1px solid #ede6f3;
+    padding: 14px 0;
+}
+.personal-settings__row:first-child {
+    padding-top: 0;
+}
+@media (max-width: 880px) {
+    .personal-settings__grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 520px) {
+    .personal-settings__fields {
+        grid-template-columns: 1fr;
+    }
+}
+.personal-settings__preview {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+}

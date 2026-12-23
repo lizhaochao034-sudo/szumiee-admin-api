@@ -1,0 +1,41 @@
+/*
+ * 应用全局基础样式：中文字体回退、元素重置与键盘焦点。
+ *
+ * 由 src/main.tsx 引入，作用于所有页面。这里只放跨页面共用的默认值，
+ * 页面布局交给各自组件的样式文件，避免全局选择器互相覆盖。
+ * 焦点轮廓用品牌主色 #68498f，与 App.tsx 的 colorPrimary token 保持一致。
+ */
+
+/* 字体按系统 UI、Windows 微软雅黑、macOS 苹方、Linux Noto 的顺序回退，避免中文落到衬线字体。 */
+:root {
+    font-family: system-ui, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+    color: #282135;
+    background: #fff;
+    /* 后台只有浅色主题，声明后原生控件与滚动条跟随浅色，不随系统深色模式变化。 */
+    color-scheme: light;
+}
+
+/* 统一盒模型和基础标签间距，避免浏览器默认样式干扰组件布局。 */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+/* body 与 p 的浏览器默认外边距会挤压侧栏宽度和段落间距，统一清零。 */
+body {
+    margin: 0;
+}
+p {
+    margin: 0;
+}
+
+/* 键盘操作时保持清晰的焦点轮廓；:where() 权重为 0，页面样式仍可覆盖。 */
+:where(button, a, [role='button']):focus-visible {
+    outline: 2px solid #68498f;
+    outline-offset: 3px;
+}
+
+/* 会话校验发生在后台框架挂载前，为 RequireAdmin 的整页反馈预留内边距。 */
+.route-message {
+    padding: 2rem;
+}

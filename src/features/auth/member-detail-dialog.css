@@ -1,0 +1,269 @@
+/* 共用成员详情弹窗的个人摘要、密码栏、档案及操作。 */
+.member-profile-modal .ant-modal-container {
+    padding: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    color: #303c50;
+}
+.member-profile-modal .ant-modal-header {
+    margin: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid #eee8f3;
+}
+.member-profile-modal .ant-modal-title {
+    color: #303c50;
+}
+.member-profile-modal .ant-modal-close {
+    inset-block-start: 16px;
+    inset-inline-end: 20px;
+}
+.member-profile-modal .ant-modal-body {
+    padding: 22px 24px 20px;
+    max-height: calc(100dvh - 178px);
+    overflow: auto;
+}
+.member-profile-modal .ant-modal-footer {
+    margin: 0;
+    padding: 14px 24px;
+    background: #faf9fc;
+    border-top: 1px solid #eee8f3;
+}
+.member-profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.member-profile-hero-status {
+    display: grid;
+    gap: 6px;
+    min-width: 170px;
+    margin-left: auto;
+    color: #655f79;
+    font-size: 13px;
+}
+.member-profile-hero-status strong {
+    color: #303c50;
+    font-size: 14px;
+}
+.member-profile-hero-status .ant-select {
+    width: 100%;
+}
+.member-profile-hero > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.member-profile-hero .ant-avatar {
+    flex: none;
+    background: #ede7f8;
+    color: #7655a2;
+    font-weight: 700;
+}
+.member-profile-hero h3 {
+    margin: 0;
+    font-size: 17px;
+}
+.member-profile-hero p,
+.member-profile-password p,
+.member-profile-learners p {
+    color: #655f79;
+    font-size: 13px;
+    margin: 4px 0;
+}
+.member-profile-hero ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+}
+.member-profile-hero li {
+    background: #f0edf5;
+    color: #625979;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+.member-profile-password {
+    background: #f9f7fc;
+    border: 1px solid #ede5f6;
+    border-radius: 11px;
+    padding: 12px 16px;
+}
+.member-profile-password > span {
+    margin-inline-end: 28px;
+}
+.member-profile-password > button {
+    margin: 4px 0;
+}
+.member-profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 26px;
+    margin: 20px 0 0;
+}
+.member-profile-fields > div {
+    border-bottom: 1px solid #eee8f3;
+    padding: 12px 0;
+    overflow-wrap: anywhere;
+}
+.member-profile-fields dt {
+    color: #655f79;
+    font-size: 13px;
+}
+.member-profile-fields dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+}
+.member-profile-training {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: #f9f7fc;
+    border-radius: 8px;
+    font-size: 13px;
+}
+.member-profile-training h4 {
+    margin: 0;
+    font-size: 14px;
+}
+.member-profile-training p {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+}
+.member-profile .member-profile-hero-status {
+    margin-right: 48px;
+    flex: 0 0 148px;
+}
+.member-profile .member-seat-grid,
+.member-profile .member-number {
+    margin: 0;
+    color: #303c50;
+}
+.member-profile-fields dd {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+}
+.member-profile-fields > div {
+    min-width: 0;
+}
+.member-profile-hero h3 {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+}
+.member-profile-hero h3 input {
+    max-width: 210px;
+}
+@media (max-width: 520px) {
+    .member-profile .member-profile-hero-status {
+        margin: 0;
+        flex: 1 1 100%;
+    }
+    .member-profile-fields {
+        grid-template-columns: 1fr;
+    }
+}
+.member-seat-grid select {
+    width: 100%;
+    min-height: 32px;
+    border: 1px solid #ded5e9;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #303c50;
+    background: #fff;
+}
+.member-profile-seat-action {
+    display: inline-flex;
+}
+.member-profile-seat-button {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid #ded5e9;
+    border-radius: 7px;
+    background: #fff;
+    color: #60448c;
+    cursor: pointer;
+}
+.member-profile-seat-button:hover {
+    border-color: #8a6cb0;
+    color: #4b3271;
+}
+.member-profile-learners {
+    margin-top: 16px;
+    padding: 14px 0 4px;
+    border-top: 1px solid #eee8f3;
+}
+.member-profile-learners h4 {
+    margin: 0 0 8px;
+}
+.member-profile-learning {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    background: #eee8f7;
+    color: #654590;
+}
+.member-profile-learning:hover {
+    color: #4b3271;
+    background: #e7ddf3;
+}
+.member-profile-modal .ant-modal-footer .ant-btn-primary {
+    background: linear-gradient(110deg, #395ba2, #764a96);
+}
+.member-profile-edit-account {
+    margin: 0 0 16px;
+    color: #655f79;
+}
+.member-profile-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 26px;
+}
+.member-profile-edit-fields label {
+    display: grid;
+    gap: 6px;
+    color: #655f79;
+}
+.member-profile-edit-association {
+    display: grid;
+    width: min(360px, 100%);
+    gap: 6px;
+    margin-top: 16px;
+    color: #655f79;
+}
+.member-profile-edit .ant-alert {
+    margin-top: 16px;
+}
+@media (max-width: 520px) {
+    .member-profile-modal .ant-modal-header,
+    .member-profile-modal .ant-modal-body,
+    .member-profile-modal .ant-modal-footer {
+        padding-inline: 16px;
+    }
+    .member-profile-fields {
+        column-gap: 14px;
+    }
+    .member-profile-edit-fields {
+        grid-template-columns: 1fr;
+    }
+    .member-profile-hero {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+    .member-profile .member-profile-hero-status {
+        width: 100%;
+        flex: 1 1 100%;
+        margin: 0 0 0 76px;
+    }
+    .member-profile-seat-fields {
+        grid-template-columns: 1fr;
+    }
+    .member-profile-camp-list {
+        grid-template-columns: 1fr;
+    }
+}

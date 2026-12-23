@@ -1,0 +1,161 @@
+.zg-member-modal .ant-modal-mask {
+    background: rgba(38, 27, 55, 0.32);
+    backdrop-filter: blur(4px);
+}
+.zg-member-modal .ant-modal-container {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 18px;
+}
+.zg-member-modal .ant-modal-header,
+.zg-member-modal .ant-modal-footer {
+    margin: 0;
+    padding: 18px 26px;
+    border-bottom: 1px solid #e9e3f2;
+}
+.zg-member-modal .ant-modal-title {
+    color: #324058;
+}
+.zg-member-modal .ant-modal-footer {
+    border: 0;
+    border-top: 1px solid #e9e3f2;
+    background: #fcfbfe;
+}
+.zg-member-modal .ant-modal-footer .ant-btn-primary:not(:disabled) {
+    background: var(--admin-action-gradient);
+}
+.zg-member-modal .ant-modal-body {
+    padding: 22px 26px;
+    color: #324058;
+    max-height: calc(100dvh - 195px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+.zg-member-modal .ant-modal-title small,
+.zg-member-modal small,
+.zg-member-modal .department-change-fields p {
+    display: block;
+    color: #64718e;
+    font-size: 13px;
+    font-weight: 400;
+    margin: 4px 0;
+}
+.zg-member-modal .department-change-fields {
+    display: block;
+}
+.zg-choices .ant-input-affix-wrapper {
+    margin: 10px 0 16px;
+    background: #faf9fc;
+}
+.zg-choice-list {
+    border-radius: 10px;
+    overflow: auto;
+    max-height: min(350px, 44vh);
+    border: 1px solid #e9e3f2;
+}
+.zg-choice-list .ant-checkbox-wrapper {
+    display: flex;
+    margin: 0;
+    align-items: center;
+    padding: 12px 20px;
+    min-height: 68px;
+    border-bottom: 1px solid #e9e3f2;
+}
+.zg-choice-list .ant-checkbox-wrapper:hover {
+    background: #faf8fd;
+}
+.zg-choice-list .ant-checkbox-label {
+    display: flex;
+    flex: 1;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+    color: #324058;
+}
+.zg-choice-list .ant-checkbox-label > small {
+    margin-left: auto;
+}
+.zg-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: #f0ebf8;
+    color: #6842a1;
+    font-size: 13px;
+}
+.zg-audience {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+.zg-audience > .ant-btn {
+    justify-self: start;
+}
+.zg-audience label textarea {
+    margin-top: 6px;
+}
+.zg-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.zg-groups .ant-checkbox-wrapper {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    border-radius: 8px;
+    border: 1px solid #e6dff0;
+    font-size: 13px;
+}
+.zg-groups .ant-checkbox-wrapper-checked {
+    background: #f7f3fc;
+    border-color: #b69fd7;
+}
+.zg-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.zg-category {
+    border-radius: 10px;
+    border: 1px solid #e6dff0;
+    padding: 15px;
+    font-size: 14px;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+}
+.zg-category > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+.zg-category > div:nth-child(2) {
+    max-height: 70px;
+    overflow: auto;
+}
+.zg-category small {
+    background: #f4f1f9;
+    border-radius: 5px;
+    padding: 2px 8px;
+    justify-self: start;
+    margin: 0;
+}
+.zg-category > div small {
+    color: #6842a1;
+}
+@media (max-width: 680px) {
+    .zg-cards {
+        grid-template-columns: 1fr;
+    }
+    .zg-member-modal .ant-modal-body {
+        padding: 14px;
+    }
+}

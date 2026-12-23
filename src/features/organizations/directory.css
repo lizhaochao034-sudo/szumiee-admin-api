@@ -1,0 +1,205 @@
+/* 人员目录专属的指标卡、名单与组织分区。 */
+.people-directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    min-width: 0;
+    color: #343449;
+}
+.people-heading,
+.people-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.people-heading h1 {
+    margin: 4px 0;
+    font-size: 22px;
+    color: #343449;
+}
+.people-heading small,
+.people-heading p,
+.people-metrics small,
+.people-metrics span {
+    color: #776d89;
+    font-size: 13px;
+}
+.people-heading p {
+    margin: 4px 0 0;
+}
+.people-metrics,
+.people-org-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+.people-metrics section,
+.people-directory .ant-card {
+    border: 1px solid #e8e2ef;
+    border-radius: 12px;
+    background: white;
+}
+.people-org-card {
+    border: 1px solid #e8e2ef;
+    border-radius: 16px;
+    background: white;
+}
+.people-metrics section {
+    padding: 25px 26px;
+    min-height: 128px;
+    box-sizing: border-box;
+}
+.people-members .people-metrics section {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 112px;
+    padding: 18px 24px;
+}
+.people-members .people-metrics section > span:first-child {
+    min-width: 0;
+}
+.people-members .people-metrics section > strong {
+    margin-inline: 12px 6px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.people-metrics strong {
+    font-size: 32px;
+    margin: 0 12px;
+    color: #624d84;
+}
+.people-metrics p {
+    margin: 12px 0 0;
+}
+.people-metrics p + small {
+    display: block;
+    margin: 22px 0 8px;
+}
+.people-toolbar {
+    justify-content: flex-start;
+}
+.people-toolbar .ant-input-search {
+    max-width: 280px;
+}
+.people-directory .ant-btn-primary {
+    background: linear-gradient(110deg, #395ba2, #764a96);
+}
+.people-directory .ant-table-wrapper {
+    overflow-x: auto;
+}
+.people-org-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px;
+}
+.people-org-card {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+}
+.people-org-card header,
+.people-org-card footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.people-org-card header b {
+    color: #b7a5d2;
+    font-size: 20px;
+}
+.people-org-card p {
+    margin: 0;
+    color: #776d89;
+}
+.people-org-card footer {
+    justify-content: flex-end;
+    border-top: 1px solid #eee8f3;
+    padding-top: 12px;
+}
+.people-directory h3 small {
+    font-size: 12px;
+    color: #776d89;
+    margin-left: 10px;
+    font-weight: 400;
+}
+@media (max-width: 640px) {
+    .people-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+.people-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.people-identity i {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #eee8f7;
+    color: #775899;
+    min-width: 28px;
+    height: 28px;
+    font: 11px sans-serif;
+}
+.people-identity small {
+    color: #746e87;
+}
+.people-filter {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.people-toolbar > span:not(.ant-input-search) {
+    margin-left: auto;
+}
+.people-directory .ant-card:has(.people-toolbar) > .ant-card-body {
+    padding: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+.people-directory .people-toolbar {
+    padding: 16px 20px;
+}
+.people-directory .ant-table-thead > tr > th {
+    background: #faf9fc;
+}
+.people-directory .ant-table {
+    color: #343449;
+    font-size: 13px;
+}
+.people-directory .ant-table-thead > tr > th,
+.people-directory .ant-table-tbody > tr > td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #eeeaf2;
+}
+.people-directory .ant-table-thead > tr > th {
+    color: #625b70;
+    font-weight: 500;
+}
+.people-directory .ant-table-tbody > tr > td {
+    background: #fff;
+}
+.people-directory .ant-table-tbody > tr:hover > td {
+    background: #faf8fc;
+}
+.people-directory .ant-card:has(.people-toolbar) .ant-space-item > .ant-space {
+    margin: 4px 18px 12px;
+}
+@media (min-width: 900px) {
+    .people-members .people-toolbar {
+        padding-block: 25px;
+    }
+    .people-tutors .people-toolbar {
+        padding-block: 8px;
+    }
+    .people-org-card {
+        min-height: 268px;
+        box-sizing: border-box;
+    }
+}

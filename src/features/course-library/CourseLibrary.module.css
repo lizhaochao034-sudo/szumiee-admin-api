@@ -1,0 +1,621 @@
+/*
+ * 课程库的局部样式：目录表格、课程详情、章节任务、大作业与资料面板共用。
+ *
+ * 页面纵向排布，目录在自身区域内横向滚动，详情区用 overflow 承担纵向滚动，避免长表格撑高整页。
+ * 断点 600px：表单与共享字段切为单列，章节行、任务行把操作组折到下一行。
+ * .page 对应 CourseLibrary；.catalog 对应 SharedCourseCatalog，.editorRegion 对应
+ * SharedCourseDetails 与 CourseEditor 的正文区；.assignmentsPanel 同时被 learning-routes 的课程右栏复用。
+ */
+
+.page {
+    --line: #e7e0ef;
+    --muted: #667085;
+    --accent: #6941a5;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    color: #344054;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* 页头与目录保持自然高度，不随剩余空间压缩。 */
+.page > * {
+    flex-shrink: 0;
+}
+.stack,
+.editorBody {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+.pageHeader,
+.headerActions,
+.bar,
+.editBar,
+.versionNote,
+.taskHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-width: 0;
+}
+/* 返回与编辑并排贴右，返回在编辑左侧，避免落成两端分散。 */
+.editBar .editActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-inline-start: auto;
+}
+.pageHeader {
+    min-height: 48px;
+}
+.headerActions {
+    justify-content: flex-end;
+    margin-inline-start: auto;
+}
+.title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.4;
+    font-weight: 650;
+    color: #344054;
+    overflow-wrap: anywhere;
+}
+.page :global(.ant-btn):not(:global(.ant-btn-icon-only)) {
+    min-height: 34px;
+    font-size: 14px;
+}
+
+/* 表格横向滚动限制在目录内，详情正文可独立滚动。 */
+.catalog,
+.editorRegion {
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+}
+/* 翻页后滚回目录顶部时绕过吸顶导航，避免标题被遮住。 */
+.catalog {
+    padding: 14px;
+    scroll-margin-block-start: calc(var(--admin-header-height, 0px) + 12px);
+}
+.editorRegion {
+    flex: 1 1 auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+}
+.tableRegion {
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+}
+/* 固定最小列宽，窄屏由 .tableRegion 横向滚动，而不是把列压到不可读。 */
+.tableRegion :global(.ant-table table) {
+    min-width: 820px;
+}
+.tableRegion :global(.ant-table-thead) th {
+    padding: 10px;
+    background: #f6f3fa;
+    color: #475467;
+    font-weight: 500;
+}
+.tableRegion :global(.ant-table-tbody) td {
+    padding: 10px;
+    color: #344054;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.tableRegion :global(.ant-table-thead) th::before {
+    display: none;
+}
+.tableRegion :global(.ant-btn) {
+    padding-inline: 8px;
+    border-color: var(--line);
+    box-shadow: none;
+}
+.statusTag {
+    margin: 0;
+    border: 0;
+    color: var(--muted);
+    background: #f0eff4;
+}
+.nameButton,
+.chapterButton {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+}
+.nameButton {
+    padding: 0;
+    font-weight: 600;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+}
+.nameButton:hover,
+.chapterButton:hover strong {
+    text-decoration: underline;
+    color: var(--accent);
+}
+.nameButton:disabled {
+    cursor: default;
+    color: var(--muted);
+}
+.note,
+.cellNote,
+.catalogNote {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 400;
+}
+.cellNote {
+    display: block;
+    margin-top: 4px;
+}
+.catalogFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding-block-start: 10px;
+}
+.catalogNote {
+    margin: 0;
+}
+.catalogPagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px 10px;
+    margin-inline-start: auto;
+}
+.catalogFooter {
+    padding: 10px 16px;
+}
+.pageCount {
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.editBar,
+.versionNote {
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+}
+.versionNote {
+    padding-block: 7px;
+    background: #f8f9fb;
+    color: var(--muted);
+    font-size: 13px;
+}
+.courseInfo {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fcfbfe;
+}
+.courseInfo > summary {
+    cursor: pointer;
+    color: #475467;
+    font-size: 14px;
+    font-weight: 600;
+}
+.courseFields {
+    margin-top: 12px;
+}
+.courseFields > p {
+    margin: 0 0 10px;
+}
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+}
+.lastField {
+    margin-bottom: 0;
+}
+.control {
+    width: 100%;
+}
+
+.chapterDirectory,
+.taskPanel {
+    padding: 12px 14px;
+    border: 1px solid #e4e7ec;
+    border-radius: 9px;
+    background: #fff;
+}
+.chapterDirectory h2,
+.taskHeader h2 {
+    margin: 0;
+    color: #344054;
+    font-size: 18px;
+    line-height: 1.5;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+.taskPanel h3 {
+    margin: 0;
+    color: #344054;
+    font-size: 16px;
+    font-weight: 600;
+}
+.chapterList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* 章节行依次为勾选框、名称、摘要与操作组；任务行少一列勾选框。 */
+.chapterRow,
+.taskRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 10px;
+    min-height: 48px;
+    padding: 8px 0;
+}
+.chapterRow {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.chapterRow + .chapterRow,
+.taskRow + .taskRow {
+    border-top: 1px solid #eaecf0;
+}
+.chapterRow :global(.ant-btn-link),
+.taskRow :global(.ant-btn-link) {
+    padding-inline: 4px;
+}
+.chapterButton {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 0;
+    color: #344054;
+}
+.chapterButton strong {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.number {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: #f6f3fb;
+    color: #667085;
+    font-size: 13px;
+}
+.taskHeader {
+    justify-content: flex-start;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eaecf0;
+}
+.taskHeading {
+    flex: 1 1 170px;
+    min-width: 0;
+}
+.taskHeading p {
+    margin: 0 0 3px;
+    overflow-wrap: anywhere;
+}
+.taskRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.taskLabel {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    overflow-wrap: anywhere;
+}
+.duration {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #f6f3fb;
+    color: #667085;
+    font-size: 13px;
+}
+.errors {
+    max-height: 12rem;
+    overflow: auto;
+    margin: 4px 0 0;
+    padding-inline-start: 20px;
+}
+.page :is(button, summary, [tabindex]):focus-visible {
+    outline: 2px solid #68498f;
+    outline-offset: -2px;
+}
+.preview,
+.previewTasks {
+    overflow-wrap: anywhere;
+}
+.previewTasks {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-inline-start: 24px;
+}
+.description {
+    white-space: pre-wrap;
+}
+
+/* 断点 600px：表单改为单列，章节行与任务行把操作组折到下一行。 */
+@media (max-width: 600px) {
+    .fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .chapterRow {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .taskRow {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .chapterRow > :last-child,
+    .taskRow > :last-child {
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+    .catalog,
+    .editorRegion {
+        padding: 10px;
+    }
+}
+
+.selectionBar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 8px 0 2px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f9f7fc;
+}
+.batchSummary {
+    max-width: min(340px, 75vw);
+    overflow-wrap: anywhere;
+}
+.batchSummary ul {
+    max-height: 120px;
+    overflow-y: auto;
+    padding-inline-start: 24px;
+}
+.batchSummary p {
+    margin: 4px 0;
+}
+.chapterPoints {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    background: #f8f9fb;
+    overflow-wrap: anywhere;
+}
+.chapterPoints p {
+    margin: 2px 0 0;
+    white-space: pre-wrap;
+}
+/* 资料列表允许长文件名换行，选择器限制高度并单独滚动。 */
+.resourcePanel {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.resourcePanel h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #344054;
+}
+.resourceList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.resourceList li {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+}
+.resourceList li + li {
+    border-top: 1px solid var(--line);
+}
+.pickerList {
+    display: grid;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #e7e0ef;
+    border-radius: 8px;
+}
+.pickerList > label {
+    margin: 0;
+    padding: 8px 10px;
+    overflow-wrap: anywhere;
+}
+.pickerList > label + label {
+    border-top: 1px solid #e7e0ef;
+}
+.location {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    overflow-wrap: anywhere;
+}
+.location dd {
+    margin: 0;
+}
+
+/* 共享课程详情保留正文换行，窄屏将基本信息切为单列。 */
+.sharedFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+.sharedFields dt {
+    color: #475467;
+    font-weight: 600;
+}
+.sharedFields dd {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.sharedChapterRow,
+.sharedTaskRow {
+    display: grid;
+    align-items: center;
+    gap: 6px 10px;
+    min-height: 48px;
+    padding: 8px 0;
+}
+.sharedChapterRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+.sharedTaskRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+}
+.sharedChapterRow + .sharedChapterRow,
+.sharedTaskRow + .sharedTaskRow {
+    border-top: 1px solid #eaecf0;
+}
+.sharedTaskDetails {
+    overflow-wrap: anywhere;
+}
+.sharedTaskDetails p {
+    margin: 3px 0 0;
+}
+@media (max-width: 600px) {
+    .sharedFields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.taskPanelHeading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 4px;
+}
+/* 有写权限时才补出第三列放操作按钮，只读视图保持两列留出正文宽度。 */
+.sharedTaskRow:has(.sharedTaskActions) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.sharedTaskActions :global(.ant-btn) {
+    padding-inline: 4px;
+}
+.taskForm,
+.taskFormFields {
+    display: grid;
+    gap: 12px;
+}
+.taskFormFields {
+    min-width: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+.taskFormFields > label:not(:global(.ant-checkbox-wrapper)) {
+    display: grid;
+    gap: 4px;
+}
+.taskFormFields :global(.ant-input-number) {
+    width: 100%;
+}
+@media (max-width: 600px) {
+    .sharedTaskRow:has(.sharedTaskActions) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .sharedTaskActions {
+        grid-column: 2;
+        justify-self: end;
+    }
+}
+
+/* 同一作业组件嵌入路线详情时，使用路线卡片的颜色与边框。 */
+.assignmentsPanel {
+    display: grid;
+    gap: 8px;
+}
+:global(.lr-course-extras) .assignmentsPanel {
+    min-width: 0;
+    padding: 14px;
+    border-color: var(--lr-card-border);
+    background: var(--lr-card-surface);
+}
+:global(.lr-course-extras) .assignmentsPanel h2 {
+    padding-inline-start: 9px;
+    border-inline-start: 3px solid #b197d4;
+    color: var(--lr-card-title);
+    font-size: 16px;
+}
+:global(.lr-course-extras) .assignmentsPanel .chapterList {
+    padding: 0 12px;
+    border: 1px solid var(--lr-card-border);
+    border-radius: 8px;
+    background: #fff;
+}
+.assignmentRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 8px;
+    padding: 10px 0;
+}
+.assignmentRow + .assignmentRow {
+    border-top: 1px solid #eaecf0;
+}
+.assignmentFiles {
+    margin: 4px 0 0;
+    padding-inline-start: 20px;
+}
+.assignmentFileRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+.assignmentFileRow > :first-child {
+    min-width: 0;
+}
+.taskFormFields input[type='file'] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nameButton:not(:disabled),
+.chapterButton:not(:disabled) strong {
+    color: #6842a1;
+}
+.nameButton:not(:disabled):is(:hover, :focus-visible, :active),
+.chapterButton:not(:disabled):is(:hover, :focus-visible, :active) strong {
+    text-decoration: underline #6842a1 1px;
+    text-underline-offset: 2px;
+}

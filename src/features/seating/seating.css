@@ -1,0 +1,326 @@
+/* 座位工作区、地图、卡槽状态和弹窗控件。 */
+.seat-module {
+    color: #282637;
+}
+.seat-heading,
+.seat-bar,
+.seat-actions,
+.seat-stats,
+.seat-fields,
+.seat-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.seat-heading,
+.seat-bar {
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.seat-heading h1 {
+    margin: 0;
+    font-size: 26px;
+}
+.seat-heading p,
+.seat-muted {
+    color: #615b71;
+}
+.seat-heading p {
+    margin: 5px 0;
+}
+.seat-card,
+.seat-plan {
+    background: white;
+    border: 1px solid #e9e4f0;
+    border-radius: 14px;
+    padding: 16px;
+}
+.seat-card h2 {
+    font-size: 17px;
+    margin: 0 0 12px;
+}
+.seat-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);
+    gap: 16px;
+}
+.seat-detail dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+}
+.seat-detail dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.seat-module fieldset {
+    border: 0;
+    padding: 0;
+    margin: 12px 0;
+    min-width: 0;
+}
+.seat-fields label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.seat-import-modal .ant-modal-container {
+    overflow: hidden;
+    border-radius: 10px;
+}
+.seat-import-modal .ant-modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #e9e4f0;
+}
+.seat-import-modal .ant-modal-title {
+    color: #313044;
+    font-size: 17px;
+    font-weight: 600;
+}
+.seat-import-modal .ant-modal-body {
+    padding: 18px 22px;
+}
+.seat-import-modal .ant-modal-footer {
+    padding: 12px 22px;
+    border-top: 1px solid #e9e4f0;
+    background: #faf9fc;
+}
+.seat-import-modal .ant-modal-footer .seat-actions {
+    justify-content: flex-end;
+}
+.seat-import-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px 18px;
+    padding: 14px !important;
+    border: 1px solid #ece8f2 !important;
+    border-radius: 8px;
+    background: #faf9fc;
+}
+.seat-import-fields > label {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    color: #545164;
+    font-size: 12px;
+    font-weight: 500;
+}
+.seat-import-fields > label select,
+.seat-import-fields > label input {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+}
+.seat-file-field {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    grid-column: 1 / -1;
+    color: #545164;
+    font-size: 12px;
+    font-weight: 500;
+}
+.seat-file-control {
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px dashed #cfc4dd;
+    border-radius: 8px;
+    background: #fff;
+}
+.seat-file-input {
+    position: absolute;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+.seat-file-input:focus-visible + .seat-file-button {
+    outline: 2px solid #8d70bd;
+    outline-offset: 2px;
+}
+.seat-module button.seat-file-button {
+    flex: none;
+    min-height: 36px;
+    border-color: #d8cce8;
+    background: #f7f3fc;
+    color: #60448c;
+    font-weight: 600;
+}
+.seat-file-placeholder,
+.seat-file-name {
+    min-width: 0;
+    color: #777383;
+    font-size: 12px;
+    font-weight: 400;
+}
+.seat-file-name {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    color: #424052;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.seat-file-name small {
+    flex: none;
+    color: #858191;
+    font-size: 11px;
+}
+.seat-module button.seat-file-clear {
+    flex: none;
+    min-height: 30px;
+    border: 0;
+    background: transparent;
+    color: #735b91;
+}
+.seat-import-modal .seat-plan {
+    min-height: 70px;
+    margin-top: 14px;
+    border-radius: 8px;
+    background: #fcfbfd;
+}
+.seat-module :is(input, select, button) {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #d9d1e6;
+    border-radius: 8px;
+    min-height: 34px;
+    padding: 5px 10px;
+}
+.seat-module :is(input, select, button) {
+    max-width: 100%;
+    background: #fff;
+}
+.seat-module button {
+    cursor: pointer;
+}
+.seat-module button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.seat-module button.seat-primary {
+    background: #643cc0;
+    border-color: #643cc0;
+    color: #fff;
+}
+.seat-stats span,
+.seat-legend span {
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+.seat-stats span {
+    background: #f5f0fc;
+}
+.seat-legend {
+    margin-bottom: 12px;
+}
+.seat-scroll {
+    max-height: 54vh;
+    overflow: auto;
+    background: #faf8fd;
+    border-radius: 10px;
+    padding: 8px;
+}
+.seat-grid {
+    display: grid;
+    grid-auto-columns: 90px;
+    grid-auto-rows: minmax(52px, auto);
+    width: max-content;
+    gap: 6px;
+}
+.seat-tile,
+.seat-marker {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    border-radius: 8px;
+    padding: 3px;
+}
+.seat-tile span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.seat-tile small {
+    font-size: 11px;
+}
+.seat-module .seat-empty {
+    background: #f2eff7;
+}
+.seat-module .seat-assigned {
+    background: #e8effe;
+    border-color: #bfcef0;
+    color: #29498a;
+}
+.seat-module .seat-present {
+    background: #e3f5e9;
+    border-color: #a2d5b1;
+    color: #225d37;
+}
+.seat-module .seat-warning {
+    background: #fff0d9;
+    border-color: #e5c68b;
+    color: #794b04;
+}
+.seat-module .seat-offline,
+.seat-module .seat-disabled {
+    background: #e5e7eb;
+    color: #555d69;
+}
+.seat-marker {
+    background: #ece1fa;
+    color: #532d87;
+}
+.seat-module button[aria-pressed='true'] {
+    outline: 2px solid #643cc0;
+    outline-offset: -2px;
+}
+.seat-module table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.seat-module td,
+.seat-module th {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #ede8f3;
+}
+.seat-module [role='alert'] {
+    color: #9e2a37;
+}
+.seat-layout-fields input {
+    width: 74px;
+}
+@media (max-width: 880px) {
+    .seat-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 620px) {
+    .seat-import-modal {
+        max-width: calc(100vw - 20px);
+        margin-inline: auto;
+    }
+    .seat-import-modal .ant-modal-header,
+    .seat-import-modal .ant-modal-body,
+    .seat-import-modal .ant-modal-footer {
+        padding-inline: 14px;
+    }
+    .seat-import-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .seat-file-control {
+        flex-wrap: wrap;
+    }
+}

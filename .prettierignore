@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+coverage
+playwright-report
+test-results
+test-results-*
+package-lock.json
+*.md
+
+# Next.js 与 TypeScript 生成文件
+.next/
+*.tsbuildinfo
+next-env.d.ts

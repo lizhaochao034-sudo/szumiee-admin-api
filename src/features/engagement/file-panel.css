@@ -1,0 +1,97 @@
+.library-file-modal .ant-modal-container {
+    padding: 0;
+    overflow: hidden;
+}
+.library-file-modal .ant-modal-header,
+.library-file-modal .ant-modal-footer {
+    margin: 0;
+    padding: 14px 20px;
+}
+.library-file-modal .ant-modal-header {
+    border-bottom: 1px solid #ece7f3;
+}
+.library-file-modal .ant-modal-body {
+    max-height: min(64vh, 650px);
+    padding: 16px 20px 20px;
+    overflow: auto;
+}
+.library-file-modal .ant-modal-footer {
+    border-top: 1px solid #ece7f3;
+    background: #faf9fc;
+}
+.library-file-info h2 {
+    margin: 0 0 14px;
+    color: #344054;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.library-file-info dl {
+    display: grid;
+    grid-template-columns: minmax(66px, max-content) minmax(0, 1fr);
+    gap: 9px 12px;
+    margin: 0;
+    font-size: 13px;
+}
+.library-file-info dt {
+    color: #76668d;
+}
+.library-file-info dd {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.library-file-edit {
+    display: grid;
+    gap: 12px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.library-file-edit label {
+    display: grid;
+    gap: 4px;
+}
+.library-file-edit :is(input, textarea, select) {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid #d9d2e6;
+    border-radius: 6px;
+}
+.library-file-edit textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+.library-file-advanced {
+    border-top: 1px solid #ece7f3;
+    padding-top: 12px;
+    overflow-wrap: anywhere;
+}
+.library-file-advanced summary {
+    cursor: pointer;
+    color: #613f8e;
+}
+.library-file-advanced h3 {
+    margin: 16px 0 6px;
+    font-size: 14px;
+}
+.library-file-advanced label {
+    margin-bottom: 8px;
+}
+.library-file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.library-file-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    margin-top: 12px;
+}
+.library-file-feedback {
+    margin: 12px 0 0;
+}
+.library-file-feedback[role='alert'] {
+    color: #a61d24;
+}

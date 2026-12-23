@@ -1,0 +1,405 @@
+/* 助教目录的工具栏、分工列表和操作配色。 */
+.tutor-directory .tutor-directory-card .ant-card-body {
+    padding: 0;
+}
+.tutor-directory .ant-table {
+    color: #343449;
+    font-size: 13px;
+}
+.tutor-directory .ant-table-thead > tr > th,
+.tutor-directory .ant-table-tbody > tr > td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #eeeaf2;
+}
+.tutor-directory .ant-table-thead > tr > th {
+    background: #f7f5f9;
+    color: #625b70;
+    font-weight: 500;
+}
+.tutor-directory .ant-table-tbody > tr > td {
+    background: #fff;
+}
+.tutor-directory .ant-table-tbody > tr:hover > td {
+    background: #faf8fc;
+}
+.tutor-directory .tutor-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px;
+}
+.tutor-directory .tutor-toolbar .ant-input-search {
+    flex: 1 1 280px;
+    width: auto;
+}
+.tutor-directory .tutor-count {
+    white-space: nowrap;
+    color: #56617a;
+    font-size: 13px;
+}
+.tutor-directory .tutor-count strong {
+    color: #5e428d;
+    font-size: 19px;
+}
+.tutor-directory .tutor-terms,
+.tutor-directory .tutor-footer,
+.tutor-directory .tutor-bulk {
+    padding: 10px 16px;
+}
+.tutor-directory .tutor-active-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 40px;
+    margin: 10px 0 14px;
+    padding: 8px 12px;
+    border: 1px solid #ece8f1;
+    border-radius: 8px;
+    background: #faf9fc;
+}
+.tutor-directory .tutor-active-filters:empty {
+    display: none;
+}
+.tutor-directory .tutor-active-filters .ant-tag {
+    margin: 0;
+    padding: 4px 9px;
+    border: 1px solid #e5dcef;
+    border-radius: 6px;
+    color: #51436a;
+    background: #fff;
+    line-height: 20px;
+}
+.tutor-directory .tutor-filter-label {
+    height: auto;
+    padding: 0;
+    color: inherit;
+    font-weight: inherit;
+}
+.tutor-directory .tutor-filter-label .anticon {
+    font-size: 12px;
+}
+.tutor-directory .tutor-filter-active {
+    color: #663e99;
+}
+.tutor-course {
+    width: min(320px, 70vw);
+}
+.tutor-course small {
+    display: block;
+    margin-top: 8px;
+}
+.tutor-scope-filter {
+    display: grid;
+    gap: 10px;
+    width: min(280px, 72vw);
+}
+.tutor-scope-filter .ant-select {
+    width: 100%;
+}
+.tutor-scope-filter small {
+    color: #b4242d;
+}
+.tutor-directory .tutor-identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+.tutor-directory .tutor-identity small {
+    display: block;
+    color: #56617a;
+}
+.tutor-directory .tutor-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #eee7f5;
+    color: #633b92;
+    font-size: 10px;
+}
+.tutor-directory .tutor-muted {
+    color: #56617a;
+}
+.tutor-directory .tutor-scope {
+    overflow-wrap: anywhere;
+}
+.tutor-directory .tutor-tag {
+    margin: 0;
+    border-color: transparent;
+}
+.tutor-directory .tutor-tag-association {
+    background: #eee7f5;
+    color: #633b92;
+}
+.tutor-directory .tutor-tag-camp {
+    background: #fff3df;
+    color: #805210;
+}
+.tutor-directory .tutor-tag-neutral {
+    background: #eff0f4;
+    color: #56617a;
+}
+.tutor-directory .tutor-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.tutor-directory .tutor-row-actions .ant-btn,
+.tutor-directory .tutor-identity .ant-btn {
+    padding: 0;
+    height: auto;
+}
+.tutor-directory .tutor-row-actions .ant-btn-link:not(.ant-btn-dangerous) {
+    color: #663e99;
+}
+.tutor-directory .tutor-row-actions .ant-btn-dangerous {
+    color: #b4242d;
+}
+.tutor-directory .tutor-identity .ant-btn {
+    color: inherit;
+}
+
+.tutor-assignment-dialog .ant-modal-container {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+}
+.tutor-assignment-dialog .ant-modal-header {
+    margin: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid #ece8f1;
+}
+.tutor-assignment-dialog .ant-modal-body {
+    padding: 22px 24px;
+}
+.tutor-assignment-dialog .ant-modal-footer {
+    margin: 0;
+    padding: 14px 24px;
+    border-top: 1px solid #ece8f1;
+    background: #faf9fc;
+}
+.tutor-assignment-dialog .ant-btn-primary {
+    background: linear-gradient(110deg, #395ba2, #764a96);
+}
+.tutor-assignment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.tutor-assignment-grid label {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    font-weight: 600;
+}
+.tutor-assignment-grid select,
+.tutor-assignment-grid .ant-input {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding-inline: 10px;
+    border: 1px solid #e8e2ef;
+    border-radius: 8px;
+    background: #fdfcfe;
+    color: #343449;
+    font: inherit;
+}
+.tutor-assignment-grid select:disabled {
+    opacity: 0.72;
+}
+.tutor-assignment-note,
+.tutor-assignment-current,
+.tutor-assignment-replace {
+    color: #56617a;
+}
+.tutor-assignment-note {
+    margin: 0 0 16px;
+}
+.tutor-assignment-grid + .tutor-assignment-note {
+    margin: 12px 0 0;
+}
+.tutor-assignment-current,
+.tutor-assignment-dialog .ant-alert {
+    margin-top: 12px;
+}
+.tutor-assignment-replace {
+    display: block;
+    margin-top: 12px;
+}
+@media (max-width: 600px) {
+    .tutor-assignment-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 调整分工：类型与助教只读展示，其余按清单勾选。 */
+.tutor-assignment-fixed {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border: 1px solid #ece8f1;
+    border-radius: 12px;
+    background: #faf9fc;
+}
+.tutor-assignment-fixed div {
+    display: grid;
+    gap: 4px;
+}
+.tutor-assignment-fixed small {
+    color: #6d7288;
+}
+.tutor-assignment-fixed label {
+    display: grid;
+    gap: 4px;
+}
+.tutor-assignment-fixed strong {
+    color: #343449;
+    font-weight: 600;
+}
+.tutor-assignment-picks {
+    display: grid;
+    gap: 16px;
+}
+.tutor-assignment-period {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+}
+.tutor-assignment-checkboxes {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #ece8f1;
+    border-radius: 12px;
+}
+.tutor-assignment-checkboxes legend {
+    padding-inline: 6px;
+    color: #6d7288;
+    font-weight: 600;
+}
+.tutor-assignment-checkboxes .ant-checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+.tutor-directory .tutor-bulk {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tutor-metrics .tutor-metric-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.tutor-metrics .tutor-metric-categories b {
+    color: #624d84;
+}
+
+.tutor-metrics .tutor-metric-categories + small {
+    margin: 8px 0 0;
+}
+
+/* 任命候选名单与分配表单，沿用已验收的助教管理界面样式。 */
+.demo-tutor-candidates {
+    max-height: 280px;
+    overflow: auto;
+    margin: 14px 0 8px;
+    border: 1px solid #ece8f1;
+    border-radius: 10px;
+}
+.demo-tutor-candidates label {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #ece8f1;
+    cursor: pointer;
+}
+.demo-tutor-candidates label:nth-child(even) {
+    background: #faf8fc;
+}
+.demo-tutor-candidates label:last-child {
+    border-bottom: 0;
+}
+.demo-tutor-candidates strong,
+.demo-tutor-candidates small {
+    display: block;
+}
+.demo-tutor-candidates small {
+    color: #56617a;
+}
+.demo-tutor-candidates p {
+    padding-inline: 16px;
+}
+.demo-tutor-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #663e99;
+    background: #eee7f5;
+    font-size: 11px;
+}
+.demo-tutor-form {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+/* 正式名单与演示卡片共用部分类名，仅在正式名单里调整。 */
+.tutor-directory .roster-panel .tutor-toolbar .ant-input-search {
+    flex: 0 1 252px;
+    min-width: 0;
+}
+.tutor-directory .roster-panel .tutor-count {
+    margin-inline-start: auto;
+    color: #69617c;
+}
+.tutor-directory .roster-panel .tutor-count strong {
+    font-size: 20px;
+    color: #624d84;
+}
+.tutor-directory .roster-panel .tutor-footer {
+    padding: 4px 20px 14px;
+}
+.roster-panel .roster-table .tutor-row-actions.roster-actions {
+    flex-direction: row;
+    gap: 8px;
+}
+.tutor-directory .roster-panel .tutor-identity .ant-btn {
+    font-size: 13px;
+}
+.tutor-directory .roster-panel .tutor-filter-label {
+    gap: 4px;
+    border: 0;
+    font: inherit;
+    line-height: 20px;
+    white-space: nowrap;
+}
+/* 图标在 DOM 中先于文字，显式指定同一个网格行。 */
+.roster-panel .roster-table .tutor-filter-label > span:not(.ant-btn-icon) {
+    grid-area: 1 / 2;
+}
+.roster-panel .roster-table .tutor-filter-label > .ant-btn-icon {
+    grid-area: 1 / 3;
+}
+.roster-panel .tutor-filter-label .anticon {
+    font-size: 11px;
+}
+.roster-panel .tutor-filter-label:hover,
+.roster-panel .tutor-filter-label .tutor-filter-active {
+    color: #704794;
+}

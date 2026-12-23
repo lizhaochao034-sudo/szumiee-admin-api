@@ -1,0 +1,57 @@
+/*
+ * 学习工作区的局部样式：外层容器、页眉和路线/课程库切换按钮的排版。
+ *
+ * .workspace 对应 SharedLearningWorkspace.tsx 的根 section；.heading 是路线看板尚未就绪时的
+ * 页眉，内含标题和切换按钮；.tabs 是对应的 nav 元素，课程库把它渲染在自己的页眉右侧，
+ * 因此这里只控制尺寸与排列，不绑定具体视图。
+ *
+ * 断点：1080px × 600px 及以上且子节点出现 .learning-routes--fixed 时，工作区改为纵向撑满的
+ * flex 容器，与 AdminLayout.module.css 中同选择器的整屏定高布局配合。
+ */
+
+/* 外层不设宽度，跟随内容区收缩，宽表格不会把页面撑出横向滚动。 */
+.workspace {
+    min-width: 0;
+}
+/* 页眉两端对齐并允许换行，窄屏时切换按钮落到标题下方而不是被挤压。 */
+.heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    margin-bottom: 12px;
+}
+.heading h1 {
+    margin: 0;
+    color: #263244;
+    font-size: 22px;
+    font-weight: 650;
+}
+/* 切换按钮包在浅色描边容器里，作为一组单选操作呈现，不随页眉换行而拉伸。 */
+.tabs {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    padding: 3px;
+    border: 1px solid #e8e1f0;
+    background: #fff;
+    border-radius: 9px;
+}
+.tabs button {
+    min-height: 32px;
+    padding: 5px 13px;
+    font-size: 14px;
+}
+
+/* 宽高均充足时，为固定布局的路线编辑子区提供可伸缩的工作区。 */
+@media (min-width: 1080px) and (min-height: 600px) {
+    .workspace:has(> :global(.learning-routes--fixed)) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+}

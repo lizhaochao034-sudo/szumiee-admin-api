@@ -1,0 +1,90 @@
+/* Level-one page titles only. Dashboard welcome and section headings have their own hierarchy. */
+main[data-page-width]
+    :is(
+        .people-heading,
+        .admin-directory-heading,
+        .cert-heading,
+        .library-page,
+        .eng-notice-heading,
+        .seat-heading,
+        .personal-settings__header,
+        .agent-management,
+        .lr-header
+    )
+    h1,
+main[data-page-width] > :not(.ov-main) > header h1:not(.ov-welcome *) {
+    font-size: 22px;
+    line-height: 1.4;
+    font-weight: 700;
+    color: #343449;
+    margin: 4px 0;
+}
+main[data-page-width]
+    :is(
+        .people-heading,
+        .admin-directory-heading,
+        .cert-heading,
+        .library-page header,
+        .eng-notice-heading,
+        .personal-settings__header
+    )
+    :is(small, p, span):has(+ h1),
+main[data-page-width] [class*='_eyebrow']:has(+ h1) {
+    font-size: 12px;
+    line-height: 18px;
+    color: #697594;
+}
+main[data-page-width] .admin-directory-heading {
+    margin-bottom: 20px;
+}
+main[data-page-width] .cert-workspace .cert-counts {
+    gap: clamp(12px, 1.2vw, 20px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+main[data-page-width] .cert-workspace .cert-counts article {
+    padding: 16px clamp(12px, 1.3vw, 22px);
+    min-height: 108px;
+    align-content: center;
+    gap: 8px;
+    color: #57617a;
+    font-size: 14px;
+    line-height: 20px;
+}
+main[data-page-width] .cert-counts article strong {
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 700;
+    color: #634490;
+}
+@media (max-width: 1100px) {
+    main[data-page-width] .cert-workspace .cert-counts {
+        grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+    }
+}
+:is(main[data-page-width], .ant-modal-body) .ant-empty {
+    margin-block: 24px;
+    color: #817992;
+}
+:is(main[data-page-width], .ant-modal-body) .ant-empty-description {
+    font-size: 14px;
+    line-height: 22px;
+    color: #756e84;
+}
+:is(main[data-page-width], .ant-modal-body) .ant-table-placeholder .ant-table-cell {
+    padding-block: 16px;
+}
+:is(main[data-page-width], .ant-modal-body) :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #7851a1;
+    outline-offset: 2px;
+}
+main[data-page-width] :where(.ant-table-body, .ant-table-content, [class*='-scroll'], [class*='Scroll']),
+body .ant-modal .ant-modal-body {
+    scrollbar-width: thin;
+    scrollbar-color: #c4b7d7 transparent;
+}
+main[data-page-width='wide']
+    .roster-panel
+    :is(.member-pagination, .tutor-footer, .department-members-footer, .admin-directory-pagination),
+main[data-page-width='wide'] .ant-table-wrapper .ant-pagination {
+    padding-inline-end: calc(var(--admin-agent-size, 52px) + 12px);
+}

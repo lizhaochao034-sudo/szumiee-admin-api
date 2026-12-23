@@ -1,0 +1,404 @@
+/* 只标记明确的移除、撤销和退出动作，普通取消及禁用状态沿用原样。 */
+body button[data-admin-remove='true']:not(:disabled):not([aria-disabled='true']),
+body .ant-dropdown-menu .admin-remove-menu:not(.ant-dropdown-menu-item-disabled) {
+    color: #b4242d !important;
+}
+body button[data-admin-remove='true'].ant-btn-default:not(:disabled),
+body button[data-admin-remove='true'].ant-btn-variant-outlined:not(:disabled),
+body .seat-module button[data-admin-remove='true']:not(:disabled) {
+    border-color: #b4242d !important;
+}
+body button.admin-remove-solid:not(:disabled):not([aria-disabled='true']) {
+    color: white !important;
+    border-color: #b4242d !important;
+    background: #b4242d !important;
+}
+body .seat-module .seat-heading button.seat-primary,
+body .zg-cert-shelf .ant-segmented .ant-segmented-item-selected,
+body .zg-cert-shelf .ant-segmented .ant-segmented-thumb {
+    background: linear-gradient(110deg, #395ba2, #764a96);
+    border-color: transparent;
+    color: white;
+}
+body .zg-cert-shelf .ant-segmented-item-selected .ant-segmented-item-label {
+    color: white;
+}
+/* 渐变主按钮仍由组件控制可用性。保留独立的浅色禁用样式。 */
+.cert-workspace .ant-btn-primary:not(.ant-btn-dangerous):not(.admin-remove-solid):not(:disabled),
+.cert-workspace .ant-btn-primary:disabled:not(.cert-application-toolbar *):not(.admin-remove-solid),
+:is(
+        .people-directory,
+        .tutor-assignment-dialog,
+        .member-import-upload,
+        .member-profile-modal .ant-modal-footer,
+        .lr-create-modal .ant-modal-footer
+    )
+    .ant-btn-primary:disabled:not(.ant-btn-dangerous),
+.login-panel__submit.ant-btn-primary:disabled {
+    color: #fff;
+}
+.cert-workspace .ant-btn-primary:disabled:not(.cert-application-toolbar *):not(.admin-remove-solid),
+:is(
+        .people-directory,
+        .tutor-assignment-dialog,
+        .member-import-upload,
+        .member-profile-modal .ant-modal-footer,
+        .lr-create-modal .ant-modal-footer
+    )
+    .ant-btn-primary:disabled:not(.ant-btn-dangerous),
+.login-panel__submit.ant-btn-primary:disabled {
+    opacity: 0.82;
+    cursor: not-allowed;
+}
+
+/* 与成员管理「生成账号」使用相同的渐变，仅作用于指定的学习管理主操作。 */
+body [data-learning-views] button[aria-pressed='true']:not(:disabled),
+body button[data-learning-primary].ant-btn-primary:not(:disabled) {
+    background: linear-gradient(110deg, #395ba2, #764a96);
+    color: white;
+}
+
+/* 页内和挂载到 body 的弹窗共用色值，仅显式标记的主操作使用渐变。 */
+:root {
+    --admin-action-gradient: linear-gradient(110deg, #395ba2, #764a96);
+}
+body
+    :is(button, a).admin-primary-gradient:not(:disabled):not([aria-disabled='true']):not(
+        .ant-btn-dangerous,
+        .admin-remove-solid
+    ) {
+    background: var(--admin-action-gradient);
+    border-color: transparent;
+    color: white;
+}
+body
+    :is(button, a).admin-primary-gradient:not(:disabled):not([aria-disabled='true']):not(
+        .ant-btn-dangerous,
+        .admin-remove-solid
+    ):hover {
+    filter: brightness(1.09);
+}
+body
+    :is(button, a).admin-primary-gradient:not(:disabled):not([aria-disabled='true']):not(
+        .ant-btn-dangerous,
+        .admin-remove-solid
+    ):active {
+    filter: brightness(0.95);
+}
+
+/* 页面内的操作和状态。弹窗、编辑表单、侧栏与学员端预览不使用页面按钮规则。 */
+main[data-page-width],
+.login-panel {
+    --admin-accent: #634391;
+    --admin-focus: #81689c;
+    --admin-remove: #b4242d;
+}
+body
+    main[data-page-width]
+    :is(
+        .ant-btn-primary,
+        .eng-primary,
+        .library-primary,
+        .seat-primary,
+        button[data-learning-primary],
+        .department-action-primary
+    ):not(
+        :disabled,
+        [aria-disabled='true'],
+        .ant-btn-dangerous,
+        .admin-remove-solid,
+        [data-admin-remove='true'],
+        .ant-modal *,
+        [role='dialog'] *
+    ),
+body .login-panel button.login-panel__submit:not(:disabled) {
+    background: var(--admin-action-gradient) !important;
+    color: white !important;
+    border-color: transparent !important;
+    box-shadow: 0 2px 0 rgb(57 38 92 / 20%);
+}
+body
+    main[data-page-width]
+    :is(.ant-btn-primary, .eng-primary, .library-primary, .seat-primary, button[data-learning-primary]):not(
+        :disabled,
+        [aria-disabled='true'],
+        .ant-btn-dangerous,
+        .admin-remove-solid,
+        [data-admin-remove='true'],
+        .ant-modal *,
+        [role='dialog'] *
+    ):hover,
+.login-panel button.login-panel__submit:not(:disabled):hover {
+    filter: brightness(1.09);
+}
+body
+    main[data-page-width]
+    :is(.ant-btn-primary, .eng-primary, .library-primary, .seat-primary, .admin-remove-solid):is(
+        :disabled,
+        [aria-disabled='true']
+    ):not(.ant-modal *, [role='dialog'] *),
+body .login-panel button.login-panel__submit:disabled {
+    background: #f1eef5 !important;
+    color: #81798d !important;
+    border-color: #e6e1ec !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    cursor: not-allowed;
+}
+main[data-page-width]
+    :is(
+        .roster-toolbar,
+        .eng-notice-actions,
+        .library-location,
+        .admin-directory-toolbar,
+        .seat-heading,
+        .personal-settings__actions,
+        .cert-heading,
+        .eng-weekly footer
+    )
+    button:not(
+        :disabled,
+        [aria-disabled='true'],
+        .ant-btn-primary,
+        .eng-primary,
+        .library-primary,
+        .seat-primary,
+        [data-admin-remove='true'],
+        .ant-btn-dangerous,
+        .library-path button,
+        .roster-search-trigger
+    ):is(:hover, :focus-visible, :active) {
+    color: var(--admin-focus);
+    border-color: var(--admin-focus);
+}
+main[data-page-width]
+    :is(.roster-toolbar, .roster-table, .eng-notice-tabs, .cert-badge-tabs, .eng-notice-actions)
+    button:focus-visible {
+    outline: 2px solid var(--admin-focus);
+    outline-offset: 2px;
+}
+body
+    main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(.ant-btn-link, .eng-notice-detail, .department-row-link, .cert-badge-ledger-detail, .roster-actions button):not(
+        :disabled,
+        [data-admin-remove='true'],
+        .ant-btn-dangerous,
+        .department-remove,
+        [aria-disabled='true']
+    ) {
+    color: var(--admin-accent);
+    font-size: 13px;
+}
+body
+    main[data-page-width]
+    .roster-table
+    button:is([data-admin-remove='true'], .department-remove, .ant-btn-link.ant-btn-dangerous):not(
+        :disabled,
+        [aria-disabled='true']
+    ) {
+    color: var(--admin-remove) !important;
+}
+body
+    main[data-page-width]
+    :is(.roster-toolbar, .cert-heading, .seat-heading, section[aria-label='课程库'] > header, .member-import header)
+    button.ant-btn:not(.ant-btn-link, .ant-btn-icon-only),
+body
+    main[data-page-width]
+    :is(.eng-notice-actions, .eng-notice-audience, .eng-weekly footer, .library-location)
+    > button {
+    height: 32px;
+    min-height: 32px !important;
+    padding-block: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+body
+    main[data-page-width]
+    :is(.roster-toolbar, section[aria-label='课程库'] > header, .cert-heading, .seat-heading)
+    .ant-btn-icon {
+    font-size: 14px;
+}
+body
+    main[data-page-width]
+    :is(.eng-notice-actions, .eng-notice-audience, .eng-weekly footer, .library-location)
+    > button:not(.eng-primary, .library-primary, :disabled, [data-admin-remove='true']) {
+    background: white;
+    border-color: #eae4f1;
+}
+/* 徽章及认证的一级切换沿用学习路线的分段样式。 */
+main[data-page-width] .cert-badge-tabs > .ant-tabs-nav::before {
+    display: block;
+}
+main[data-page-width] :is(.cert-badge-tabs, .cert-view-tabs) > .ant-tabs-nav .ant-tabs-ink-bar {
+    display: none;
+}
+main[data-page-width] :is(.cert-badge-tabs, .cert-view-tabs) > .ant-tabs-nav .ant-tabs-nav-list {
+    gap: 5px;
+    padding: 3px;
+    border: 1px solid #e8e1f0;
+    background: white;
+    border-radius: 9px;
+}
+main[data-page-width] :is(.cert-badge-tabs, .cert-view-tabs) > .ant-tabs-nav .ant-tabs-tab {
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 5px 13px;
+    margin: 0;
+    min-height: 32px;
+    font-size: 14px;
+    line-height: 22px;
+}
+main[data-page-width] :is(.cert-badge-tabs, .cert-view-tabs) > .ant-tabs-nav .ant-tabs-tab-active {
+    background: linear-gradient(110deg, #395ba2, #764a96);
+    box-shadow: 0 2px 0 rgb(55 32 86 / 22%);
+}
+main[data-page-width] :is(.cert-badge-tabs, .cert-view-tabs) > .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: white;
+    font-weight: 600;
+    text-shadow: none;
+}
+main[data-page-width] .eng-notice-tabs button[aria-pressed='true'] {
+    color: var(--admin-accent);
+    font-weight: 600;
+}
+main[data-page-width] .eng-notice-tabs button[aria-pressed='true'] {
+    border-color: var(--admin-accent);
+}
+main[data-page-width] .eng-notice-tabs button:not([aria-pressed='true']) {
+    color: #343449;
+}
+main[data-page-width] .eng-notice-tabs button:not(:disabled):hover {
+    color: var(--admin-focus);
+}
+main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(
+        .admin-directory-role,
+        .roster-state,
+        .eng-notice-state,
+        .tutor-tag,
+        .cert-application-tag,
+        .member-pill,
+        .roster-identity-tag
+    ) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 22px;
+    padding: 2px 7px;
+    font-size: 12px;
+    line-height: 18px;
+    border: 0;
+    border-radius: 5px;
+    vertical-align: middle;
+}
+main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(.admin-directory-role, .roster-identity-tag, .member-pill:not([data-tone])) {
+    color: #62408c;
+    background: #f0eaf8;
+}
+main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(
+        .roster-state,
+        .tutor-tag-neutral,
+        .member-pill[data-tone='neutral'],
+        .member-pill[data-tone='withdrawn'],
+        .eng-notice-state[data-state='no_recipients']
+    ) {
+    color: #646477;
+    background: #efeff4;
+}
+main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(
+        .roster-state[data-state='active'],
+        .roster-state[data-state='available'],
+        .cert-application-tag[data-tone='passed'],
+        .cert-application-tag[data-tone='success'],
+        .eng-notice-state[data-state='sent'],
+        .member-pill[data-tone='active']
+    ) {
+    color: #19765c;
+    background: #e5f5ee;
+}
+main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(.roster-training[data-tone='active'], .cert-application-tag[data-tone='processing']) {
+    color: #375f9c;
+    background: #eaf1fb;
+}
+main[data-page-width]
+    .roster-panel
+    .roster-table
+    :is(
+        .tutor-tag-neutral,
+        .cert-application-tag[data-tone='submitted'],
+        .cert-application-tag[data-tone='minister_approved'],
+        .eng-notice-state[data-state='partially_sent']
+    ) {
+    color: #92570b;
+    background: #fff2dd;
+}
+main[data-page-width] .roster-panel .roster-table .cert-application-tag[data-tone='rejected'] {
+    color: #a02a36;
+    background: #fcebed;
+}
+
+/* 工作区与普通工具栏对齐，保留路线切换器的宽度测量规则。 */
+main[data-page-width] .lr-route-tabs :is(button, .lr-new-route-tab) {
+    height: 32px;
+    min-height: 32px;
+    padding-block: 4px;
+}
+main[data-page-width] .lr-route-tabs :is(button[aria-pressed='true'], .lr-new-route-tab) {
+    background: var(--admin-action-gradient);
+}
+main[data-page-width] .seat-heading button,
+main[data-page-width] .eng-page > header > button {
+    height: 32px;
+    min-height: 32px;
+    padding-block: 0;
+}
+main[data-page-width]
+    :is(.cert-workspace, .eng-page, .seat-module, .agent-management, .roster-toolbar)
+    button:is(.ant-btn-default, [aria-disabled='true']):not(
+        .ant-btn-link,
+        .ant-btn-text,
+        .ant-btn-primary,
+        .ant-modal *,
+        [role='dialog'] *
+    ):is(:disabled, [aria-disabled='true']) {
+    background: #f1eef5;
+    color: #81798d;
+    border-color: #e6e1ec;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+main[data-page-width] .roster-panel .roster-table .ant-btn-link:disabled {
+    color: #928b9d;
+    cursor: not-allowed;
+}
+main[data-page-width]
+    :is(.cert-heading, .roster-toolbar, .lr-tools, .member-import, .agent-management)
+    button.ant-btn-default:not(:disabled, [aria-disabled='true'], .ant-btn-dangerous, [data-admin-remove='true']):is(
+        :hover,
+        :focus-visible,
+        :active
+    ) {
+    color: var(--admin-focus);
+    border-color: var(--admin-focus);
+}

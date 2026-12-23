@@ -1,0 +1,38 @@
+/* 路线和学习情况共用标题尺寸与右侧操作布局。 */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+}
+.header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.header:has(.eyebrow) h1 {
+    font-size: 22px;
+    line-height: 1.45;
+    font-weight: 750;
+    color: #344054;
+    margin: 3px 0 2px;
+}
+.eyebrow,
+.description {
+    color: #667085;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.header:has(.eyebrow) .actions {
+    gap: 10px;
+}

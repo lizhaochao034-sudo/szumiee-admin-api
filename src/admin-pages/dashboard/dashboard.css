@@ -1,0 +1,485 @@
+/* 协会概览沿用原型的紫色欢迎区、统计卡和两栏信息面板。 */
+.ov-page {
+    color: #282637;
+    display: grid;
+    gap: 18px;
+}
+.ov-main {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+.ov-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.5fr) minmax(190px, 1fr);
+    gap: 16px;
+}
+.ov-welcome {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 28px;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #f9f6ff, #e8dcfa);
+}
+.ov-welcome::after {
+    content: '';
+    position: absolute;
+    inset: 10% 5% auto auto;
+    z-index: -1;
+    width: 112px;
+    height: 112px;
+    border: 1px solid #d6c3ed;
+    border-radius: 50%;
+    box-shadow: 0 0 0 14px #dfcff144;
+}
+.ov-page h1 {
+    margin: 8px 0;
+    color: #47345f;
+    font-size: clamp(22px, 2vw, 32px);
+}
+.ov-welcome small {
+    color: #7553cf;
+    letter-spacing: 2px;
+}
+.ov-welcome a {
+    display: inline-block;
+    margin: 8px 8px 0 0;
+    padding: 6px 12px;
+    background: white;
+    border-radius: 8px;
+}
+.ov-page a {
+    color: #503498;
+}
+.ov-stats,
+.ov-panels,
+.ov-levels {
+    display: grid;
+    gap: 12px;
+}
+.ov-stats,
+.ov-levels {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ov-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ov-card {
+    padding: 18px;
+    border: 1px solid #ececf3;
+    border-radius: 16px;
+    background: white;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.ov-card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+.ov-stats .ov-card {
+    padding: 13px;
+}
+.ov-stats h2 {
+    font-size: 14px;
+}
+.ov-card a {
+    display: block;
+    margin: 4px 0;
+}
+.ov-card p {
+    color: #655d74;
+    margin: 8px 0;
+}
+.ov-page button,
+.ov-page select {
+    border: 1px solid #dfd8eb;
+    background: white;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+.ov-period {
+    display: flex;
+    gap: 3px;
+}
+.ov-period button[aria-pressed='true'] {
+    background: #f1ecfb;
+    color: #503498;
+}
+.ov-levels a {
+    display: grid;
+    text-align: center;
+    gap: 8px;
+}
+.ov-levels strong {
+    padding: 10px 2px;
+    border-radius: 20px;
+    background: #f1ecfb;
+}
+.ov-card ul {
+    max-height: 240px;
+    overflow: auto;
+    padding: 0;
+}
+.ov-card li {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    margin: 8px 0;
+}
+.ov-card meter {
+    width: 100%;
+}
+@media (max-width: 1100px) {
+    .ov-hero-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 760px) {
+    .ov-stats,
+    .ov-levels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ov-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 桌面下按原型的三列指标、两列名单和通栏助手排列。 */
+@media (min-width: 1000px) {
+    .ov-page {
+        padding: 12px 14px;
+    }
+    .ov-hero-grid {
+        grid-template-columns: minmax(0, 2.18fr) minmax(220px, 1fr);
+    }
+    .ov-panels {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 18px;
+    }
+    .ov-panels > section {
+        grid-column: span 2;
+        min-height: 240px;
+    }
+    .ov-panels > section:nth-child(4),
+    .ov-panels > section:nth-child(5) {
+        grid-column: span 3;
+    }
+    .ov-panels > section:last-child {
+        grid-column: 1 / -1;
+        min-height: 135px;
+    }
+    .ov-welcome {
+        min-height: 178px;
+    }
+    .ov-levels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 22px;
+    }
+    .ov-levels a {
+        justify-self: center;
+        align-content: center;
+        width: 85px;
+        aspect-ratio: 1;
+        border: 4px solid #e7dcf3;
+        border-radius: 50%;
+    }
+    .ov-levels strong {
+        background: none;
+        padding: 0;
+        font-size: 20px;
+    }
+}
+.ov-stat-value {
+    color: #71539c;
+    display: block;
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 700;
+}
+.ov-page meter::-webkit-meter-optimum-value {
+    background: #b798ce;
+}
+
+.ov-camp-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    margin: 8px 8px 0 0;
+    border-radius: 20px;
+    background: #fcfaff;
+    border: 1px solid #e2d5ee;
+    color: #67547b;
+    font-size: 0.82rem;
+}
+.ov-tasks {
+    padding: 0;
+    list-style: none;
+}
+.ov-card .ov-tasks li,
+.ov-tasks li {
+    display: block;
+    padding: 9px 0;
+    border-bottom: 1px solid #ede6f3;
+}
+.ov-tasks small,
+.ov-levels small {
+    display: block;
+    color: #685d76;
+}
+.ov-reminder {
+    display: block;
+    border: 1px dashed #d9cae7;
+    border-radius: 7px;
+    padding: 8px;
+    color: #685d76;
+}
+.ov-card .ov-school-list li {
+    display: block;
+    border-bottom: 1px solid #ede6f3;
+}
+.ov-card .ov-school-list a {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+}
+.ov-levels a {
+    gap: 2px;
+}
+.ov-levels small {
+    font-size: 0.7rem;
+}
+.ov-welcome::after {
+    width: 84px;
+    height: 84px;
+    inset: 22% 8% auto auto;
+    border: 0;
+    border-radius: 0;
+    background: conic-gradient(from 30deg, #d1bde9 120deg, #bca5dd 120deg 240deg, #e3d7f3 240deg);
+    clip-path: polygon(50% 0, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    box-shadow: none;
+}
+@media (min-width: 1000px) {
+    .ov-hero-grid {
+        grid-template-columns: minmax(0, 3.55fr) minmax(195px, 1fr);
+    }
+}
+@media (max-width: 1100px) and (min-width: 1000px) {
+    .ov-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* 在训标签、榜单和活跃趋势按图 2 的信息密度排列。 */
+.ov-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.ov-card-header h2,
+.ov-card-header a {
+    margin: 0;
+}
+.ov-card-header a,
+.ov-range {
+    font-size: 0.8rem;
+}
+.ov-range,
+.ov-sample,
+.ov-rank {
+    background: #f2edf8;
+    color: #604781;
+    border-radius: 5px;
+    padding: 2px 6px;
+}
+.ov-sample {
+    display: inline-block;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+.ov-card .ov-grade-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 5px 0 0;
+}
+.ov-card .ov-grade-list li {
+    display: block;
+    margin: 0;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #f2edf8;
+    color: #604781;
+    font-size: 0.75rem;
+}
+.ov-assistant-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 0;
+    font-size: 0.82rem;
+}
+.ov-assistant-count + .ov-assistant-count {
+    border-top: 1px solid #eee8f3;
+}
+.ov-assistant-count strong,
+.ov-question-total strong,
+.ov-school-list strong,
+.ov-course-list strong {
+    color: #71539c;
+    white-space: nowrap;
+}
+.ov-assistant-total {
+    color: #685d76;
+}
+.ov-tasks {
+    margin: 5px 0;
+}
+.ov-card .ov-task-total {
+    font-weight: 700;
+    color: #604781;
+}
+.ov-tasks small {
+    margin-top: 3px;
+}
+.ov-questions,
+.ov-school-list {
+    list-style: none;
+    max-height: 224px;
+    overflow: auto;
+    padding: 0;
+}
+.ov-card .ov-questions li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin: 0;
+    padding: 5px 0;
+    font-size: 0.8rem;
+}
+.ov-questions strong {
+    font-weight: 500;
+}
+.ov-card :is(.ov-questions, .ov-course-list) meter {
+    height: 8px;
+}
+.ov-questions meter {
+    display: block;
+}
+.ov-card :is(.ov-questions, .ov-course-list) meter::-webkit-meter-bar {
+    background: #eee6f7;
+    border: 0;
+}
+.ov-question-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid #eee8f3;
+    font-size: 0.8rem;
+}
+.ov-card .ov-activity-chart {
+    display: flex;
+    align-items: end;
+    gap: 4px;
+    margin: 8px 0 0;
+}
+.ov-card .ov-activity-chart li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    flex: 1;
+    gap: 4px;
+    margin: 0;
+    font-size: 0.67rem;
+    text-align: center;
+    color: #685d76;
+}
+.ov-activity-track {
+    display: flex;
+    align-items: end;
+    width: min(44%, 22px);
+    height: 72px;
+}
+.ov-activity-track span {
+    display: block;
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(#d8cbe8, #b9aacd);
+}
+.ov-activity-track .ov-activity-current {
+    background: linear-gradient(#9b79b8, #605397);
+}
+.ov-activity-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    border-top: 1px solid #eee8f3;
+    margin: 8px 0 0;
+    padding-top: 8px;
+    font-size: 0.8rem;
+}
+.ov-activity-stats dt {
+    color: #685d76;
+}
+.ov-activity-stats dd {
+    margin: 3px 0 0;
+    font-weight: 700;
+}
+.ov-activity-stats dd[data-positive='true'] {
+    color: #216346;
+}
+.ov-visually-hidden {
+    clip-path: inset(50%);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.ov-card .ov-school-list a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+}
+.ov-rank {
+    min-width: 1.5em;
+    padding: 2px 4px;
+    border-radius: 20px;
+    text-align: center;
+}
+.ov-card .ov-course-list li {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee8f3;
+}
+.ov-course-list strong {
+    grid-column: 3;
+}
+
+.ov-page .ov-token-period {
+    width: fit-content;
+    gap: 0;
+    background: #f4f0fa;
+    border: 1px solid #e8dff5;
+    border-radius: 7px;
+    padding: 2px;
+}
+.ov-page .ov-token-period button {
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    padding: 0 10px;
+    height: 26px;
+    min-height: 26px;
+    line-height: 26px;
+    font-size: 14px;
+    box-shadow: none;
+}
+.ov-page .ov-token-period button[aria-pressed='true'] {
+    background: white;
+    color: #503498;
+}

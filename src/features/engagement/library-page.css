@@ -1,0 +1,305 @@
+/* 云盘导航、目录工具栏和文件列表仅用于资料页。 */
+.library-page header,
+.library-location,
+.library-toolbar,
+.library-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.library-page header {
+    justify-content: space-between;
+}
+.library-page header p,
+.library-page small {
+    color: #716b83;
+}
+.library-page fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 1px solid #e7e2ee;
+    border-radius: 14px;
+    background: white;
+}
+.library-tabs {
+    background: #faf8fc;
+    padding: 14px 18px;
+    border-radius: 14px 14px 0 0;
+}
+.library-body {
+    padding: clamp(14px, 2vw, 26px);
+}
+.library-toolbar {
+    padding-bottom: 20px;
+}
+.library-toolbar h2,
+.library-page h1 {
+    margin: 4px 0;
+}
+.library-toolbar > div,
+.library-location nav {
+    margin-right: auto;
+}
+.library-toolbar input {
+    width: min(100%, 390px);
+}
+.library-location {
+    border-block: 1px solid #ece7f3;
+    padding: 12px 0;
+}
+.library-page button {
+    border: 1px solid #dfd8e9;
+    border-radius: 7px;
+    padding: 7px 10px;
+    background: white;
+}
+.library-page button:disabled {
+    opacity: 0.65;
+}
+.library-page .library-primary {
+    background: #645398;
+    color: white;
+}
+.library-table {
+    border: 1px solid #e6e0ef;
+    border-radius: 9px;
+    overflow-x: auto;
+}
+.library-table table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+.library-table th {
+    background: #faf8fc;
+}
+.library-table th,
+.library-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #eeeaf5;
+}
+.library-table td button {
+    border: 0;
+    color: #63538f;
+}
+.library-form {
+    padding-block: 12px;
+}
+
+/* 资料页按原型区分目录标签、普通操作与上传主操作。 */
+.library-page {
+    color: #344054;
+    --library-line: #eee9f5;
+}
+.library-page > header {
+    margin-bottom: 16px;
+}
+.library-page fieldset {
+    border: 1px solid var(--library-line);
+    border-radius: 12px;
+}
+.library-tabs {
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px 14px 0;
+    background: #fcfbfe;
+    border-bottom: 1px solid var(--library-line);
+}
+.library-tabs button {
+    padding: 12px 18px;
+    border-color: transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: #475467;
+}
+.library-tabs button[aria-pressed='true'] {
+    background: white;
+    border-color: var(--library-line);
+    border-bottom-color: white;
+    box-shadow: inset 0 3px #9981c5;
+    font-weight: 600;
+    margin-bottom: -1px;
+}
+.library-tabs .library-root {
+    align-self: center;
+    padding: 6px;
+    margin: 0 4px 6px 0;
+    border: 1px solid var(--library-line);
+    border-radius: 7px;
+    color: #8466ad;
+    background: white;
+}
+.library-body {
+    padding: 20px;
+}
+.library-toolbar input {
+    background: #faf8fc;
+    border-color: var(--library-line);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.library-location {
+    border-color: var(--library-line);
+}
+.library-path {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+}
+.library-path button {
+    border: 0;
+    color: #645398;
+    padding: 5px 3px;
+}
+.library-path button:hover {
+    text-decoration: underline;
+}
+.library-path [aria-current='location'] {
+    color: #344054;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+.library-path-separator {
+    color: #a290b5;
+}
+.library-summary {
+    margin: 12px 0 10px;
+    color: #716b83;
+}
+.library-load-status {
+    min-height: 1px;
+}
+.library-load-status > p {
+    margin: 10px 14px;
+}
+.library-table tr.library-located {
+    background: #f3ebfd;
+}
+.library-page .library-primary {
+    color: white;
+    background: linear-gradient(110deg, #405eaa, #755093);
+    border-color: transparent;
+}
+.library-table {
+    min-height: clamp(260px, 52vh, 620px);
+    border-color: var(--library-line);
+}
+.library-table th {
+    background: #faf8fd;
+    color: #566079;
+    font-weight: 500;
+}
+.library-table td {
+    height: 58px;
+    padding: 8px 14px;
+}
+.library-table th:first-child {
+    width: 31%;
+}
+.library-table th:nth-child(2),
+.library-table th:nth-child(3) {
+    width: 17%;
+}
+.library-table :is(th, td) button {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    padding: 3px 0;
+}
+.library-table td:first-child button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+.library-table .library-folder {
+    color: #aa87d4;
+    font-size: 19px;
+}
+.library-table td:last-child button {
+    color: #8866ab;
+}
+.library-end {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 28px 20px;
+    color: #a695b8;
+    font-size: 12px;
+}
+.library-end::before,
+.library-end::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--library-line);
+}
+@media (max-width: 720px) {
+    .library-body {
+        padding: 12px;
+    }
+    .library-tabs button {
+        padding: 8px;
+    }
+}
+
+.library-tab-count {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #f0eaf7;
+    color: #705594;
+    font-size: 12px;
+}
+
+.library-upload-form {
+    display: grid;
+    gap: 12px;
+}
+.library-upload-location {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #eee9f5;
+    border-radius: 8px;
+    background: #faf8fc;
+}
+.library-upload-form label {
+    display: grid;
+    gap: 4px;
+}
+.library-upload-form :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+}
+.library-upload-file input {
+    padding: 12px;
+    border: 1px dashed #cbb7e3;
+    border-radius: 8px;
+}
+
+/* 文件与文件夹共享名称起点。 */
+main[data-page-width] .library-table.roster-panel .roster-table tr > :first-child {
+    text-align: left;
+    padding-inline-start: 18px;
+}
+main[data-page-width] .library-table.roster-panel .roster-table thead tr > th:first-child {
+    padding-inline-start: 47px;
+}
+.library-table.roster-panel td:first-child button {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr);
+    column-gap: 10px;
+    max-width: 100%;
+    width: fit-content;
+}
+.library-table.roster-panel td:first-child button > span:last-child {
+    grid-column: 2;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
