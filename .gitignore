@@ -1,42 +1,3 @@
-<<<<<<< HEAD
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Playwright
-/playwright-report/
-/test-results/
-
-# Playwright 产物
-test-results-*/
-playwright-report/
-
-# Next.js 与 TypeScript 生成文件
-.next/
-*.tsbuildinfo
-next-env.d.ts
-=======
 .venv/
 .local/
 __pycache__/
@@ -47,4 +8,3 @@ __pycache__/
 .env.*
 !.env.example
 output/
->>>>>>> 3d31cbd1b2bda70336a25a5061ddb8332d488533
